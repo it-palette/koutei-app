@@ -100,15 +100,64 @@ td.cell:hover{outline:1px solid var(--accent);outline-offset:-1px}
 .bar.kakutei{background:var(--kakutei);border:1.5px solid var(--kakutei);color:var(--kakutei-fg)}
 .bar.done{box-shadow:inset 0 0 0 2px var(--done)}
 .bar.sel{outline:2px solid var(--fg);outline-offset:1px}
-.addrow td{height:28px;text-align:left;padding:0 4px}
-.addrow select{font-size:12px;padding:1px 4px}
+table.grid .addrow td{height:32px;text-align:left;padding:0 4px}
+.addrow select{font-size:12px;padding:1px 4px;position:sticky;max-width:240px}
 .kfoot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media (max-width:760px){.kfoot{grid-template-columns:1fr}}
 @media (max-width:600px){
-  table.grid .room{width:52px;min-width:52px}
-  table.grid .trade{width:84px;min-width:84px;max-width:84px;left:52px}
-  table.grid .vendor{width:72px;min-width:72px;max-width:72px}
+  table.grid .room{width:44px;min-width:44px;font-size:11px}
+  table.grid .trade{width:100px;min-width:100px;max-width:100px;left:44px;white-space:normal;line-height:1.2;padding:0 4px}
+  .roombtn{font-size:11px}
 }
+table.grid .trade .tn{display:block;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.grid .trade .tv{display:block;max-width:92px;font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 表の大きさ（小・中・大）。スマホは「大」から始まります */
+.gridbox{--dw:28px;--rh:24px}
+.gridbox.S{--dw:22px;--rh:22px}
+.gridbox.L{--dw:40px;--rh:36px}
+table.grid .d{width:var(--dw);min-width:var(--dw)}
+table.grid tbody td{height:var(--rh)}
+.bar{height:calc(var(--rh) - 5px);line-height:calc(var(--rh) - 8px)}
+.gridbox.L .bar{font-size:11.5px;white-space:normal;line-height:1.25;word-break:break-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding-top:2px}
+.gridbox.L table.grid thead th{font-size:12px}
+.viewbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 8px}
+.seg.sm button{padding:5px 12px;font-size:13px}
+.seg.sm button[aria-pressed="true"]{background:var(--accent);color:var(--surface);font-weight:700}
+/* リスト表示（スマホ向け） */
+.klist{display:flex;flex-direction:column;gap:14px;padding:10px}
+.lroom>h3{margin:0 0 6px;font-size:15px}
+.lroom>h3 .roombtn{font-size:15px;padding:4px 0}
+.lrow{border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.lhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border:0;background:none;padding:2px 0;text-align:left;cursor:pointer}
+.lhead b{font-size:14px}.lhead span{font-size:12px;color:var(--muted)}
+.litem{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13px;min-height:44px}
+.litem.kari{background:var(--kari-soft);border:1.5px dashed var(--kari);color:var(--fg)}
+.litem.kakutei{background:var(--kakutei);border:1.5px solid var(--kakutei);color:var(--kakutei-fg)}
+.litem.done{box-shadow:inset 0 0 0 2px var(--done)}
+.litem.sel{outline:2px solid var(--fg);outline-offset:1px}
+.litem .ld{font-weight:700;white-space:nowrap}
+.litem .ll{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.litem .lt{font-size:11px;white-space:nowrap}
+.laddrow{display:flex;gap:8px;flex-wrap:wrap}
+.laddrow select{padding:8px}
+/* スマホ：編集パネルは画面下からのシート。入力欄は16pxにして勝手に拡大されないようにする */
+@media (max-width:600px){
+  #editor{left:0;right:0;bottom:0;width:100%;max-height:78vh;border-radius:14px 14px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  input,select,textarea{font-size:16px}
+  .editor .btn,.keep .btn{padding:9px 14px}
+  .toolbar .field{flex:1 1 100%!important}
+}
+/* 保存した履歴・バックアップ */
+.hist summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+.hlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line-soft);border-radius:8px;padding:6px 10px}
+.hrow label{display:flex;gap:8px;align-items:center;flex:1 1 220px;min-width:0;cursor:pointer}
+.hrow .ht{font-weight:700;white-space:nowrap}
+.hrow .hn{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.hrow input[type=checkbox]{width:20px;height:20px;flex:none}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.syncline{font-size:12px;color:var(--muted)}
+.syncline.err{color:var(--danger)}
 .newbox{margin-bottom:12px}
 
 /* 編集パネル */
@@ -197,7 +246,7 @@ table.pg .mh{text-align:left;padding-left:5px;font-weight:700;white-space:nowrap
 <div class="wrap">
   <header class="top">
     <h1>工程表アプリ</h1>
-    <span class="sample">最初に表示されるのはサンプルデータです。入力した内容はこのブラウザにだけ保存されます。</span>
+    <span class="sample">最初に表示されるのはサンプルデータです。Googleドライブに接続すると、作成中の内容もドライブに自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。</span>
   </header>
   <div id="login"></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -253,7 +302,7 @@ function seed(){
       trades:DEFAULT_TRADES.slice()
     },
     projects:[{
-      id:uid(),name:'サンプル荘（101）（201）',address:'名古屋市〇〇区〇〇町1丁目2-3',anken:'',masterId:'',start,weeks:5,
+      id:uid(),sample:true,name:'サンプル荘（101）（201）',address:'名古屋市〇〇区〇〇町1丁目2-3',anken:'',masterId:'',start,weeks:5,
       notes:'※工事は進捗状況により随時変更となります。',
       cautions:'敷地内禁煙\n工事時間 8:30〜17:30\n日曜日・祝日は工事禁止',
       rooms:[
@@ -275,12 +324,42 @@ function seed(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(!S||!Array.isArray(S.projects)||!S.projects.length)S=seed();
-if(!S.company)S.company={name:'',address:'',tel:'',fax:'',tantou:'',mobile:''};
-if(!S.lists)S.lists={vendors:[],trades:DEFAULT_TRADES.slice()};
-S.projects.forEach(p=>{if(p.anken==null)p.anken='';if(!p.rooms)p.rooms=[]});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function normalize(){
+  if(!S.company)S.company={name:'',address:'',tel:'',fax:'',tantou:'',mobile:''};
+  if(!S.lists)S.lists={vendors:[],trades:DEFAULT_TRADES.slice()};
+  if(!Array.isArray(S.lists.vendors))S.lists.vendors=[];
+  if(!Array.isArray(S.lists.trades))S.lists.trades=DEFAULT_TRADES.slice();
+  if(!S.deleted||typeof S.deleted!=='object')S.deleted={};
+  if(!S.metaAt)S.metaAt=0;
+  if(!Array.isArray(S.projects))S.projects=[];
+  S.projects.forEach(p=>{if(p.anken==null)p.anken='';if(!p.rooms)p.rooms=[];
+    // 前の版で入ったサンプル（触っていないもの）は、ほかの端末のデータを読み込むときに外す
+    if(p.name==='サンプル荘（101）（201）'&&!p.savedSig&&!p.updatedAt)p.sample=true});
+  // 削除の記録は90日で消す
+  const old=Date.now()-90*864e5;Object.keys(S.deleted).forEach(k=>{if(S.deleted[k]<old)delete S.deleted[k]});
+}
+normalize();
+/* 変更を見つけたら、その工程表に変更日時（updatedAt）を付ける。消えた工程表は削除の記録を残す */
+const BASE={};
+const pj=p=>JSON.stringify(p,(k,v)=>k==='updatedAt'?undefined:v);
+const metaJ=()=>JSON.stringify([S.company,S.lists]);
+function rebaseline(){Object.keys(BASE).forEach(k=>delete BASE[k]);S.projects.forEach(p=>{BASE['p:'+p.id]=pj(p)});BASE.meta=metaJ()}
+function stampChanges(){
+  const now=Date.now();let any=false;const ids=new Set();
+  S.projects.forEach(p=>{ids.add('p:'+p.id);const j=pj(p);if(BASE['p:'+p.id]!==j){p.updatedAt=now;BASE['p:'+p.id]=j;any=true}});
+  Object.keys(BASE).forEach(k=>{if(k.startsWith('p:')&&!ids.has(k)){S.deleted[k.slice(2)]=now;delete BASE[k];any=true}});
+  const m=metaJ();if(BASE.meta!==m){S.metaAt=now;BASE.meta=m;any=true}
+  return any;
+}
+rebaseline();
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{const ch=stampChanges();persist();if(ch&&typeof markDirty==='function')markDirty()};
 
-const ui={tab:'kotei',pid:null,sel:null,flash:''};
+const mqPhone=window.matchMedia?matchMedia('(max-width:600px)'):{matches:false};
+const isPhone=()=>!!mqPhone.matches;
+const ui={tab:'kotei',pid:null,sel:null,flash:'',mode:'grid',size:'',hist:null,histOpen:false,scrolled:''};
+try{ui.mode=localStorage.getItem(KEY+':mode')==='list'?'list':'grid';ui.size=localStorage.getItem(KEY+':size')||''}catch(e){}
+const gsize=()=>ui.size||(isPhone()?'L':'M');
 try{const t=localStorage.getItem(KEY+':tab');if(t&&TABS.some(x=>x[0]===t))ui.tab=t;const p=localStorage.getItem(KEY+':pid');if(p&&S.projects.some(x=>x.id===p))ui.pid=p}catch(e){}
 if(!ui.pid)ui.pid=S.projects[0].id;
 const proj=()=>S.projects.find(p=>p.id===ui.pid)||S.projects[0];
@@ -302,11 +381,14 @@ const ankenOf=p=>safe(p.anken)||safe(p.name)||'案件未設定';
 const roomNo=r=>{const n=String(r.name||'').trim();return n==='全体'?'':n.replace(/号室$/,'')};
 const showRoomCol=p=>p.rooms.some(r=>r.name&&r.name.trim()!=='全体')||p.rooms.length>1;
 // 保存した内容と今の内容を比べるための「しるし」（保存日・渡し済みの印などは除く）
-const SKIP=['savedSig','savedAt','savedDate','savedFile','driveUrl','folderUrl','savedBy','handed'];
+const SKIP=['savedSig','savedAt','savedDate','savedFile','driveUrl','folderUrl','sheetUrl','savedBy','handed','updatedAt','sample'];
 const sig=p=>JSON.stringify(p,(k,v)=>SKIP.includes(k)?undefined:v)+JSON.stringify(S.company);
 const keepState=p=>!p.savedSig?'new':p.savedSig===sig(p)?'saved':'changed';
 const paperDate=p=>keepState(p)==='saved'&&p.savedDate?p.savedDate:todayISO();
-function fileName(p){return [String(paperDate(p)).replace(/-/g,''),docTitle(p),safe(p.name)||'物件名未入力'].join('_')+'.pdf'}
+// ファイル名は「保存した日時_工程表_物件名」。保存するたびに日時付きで新しく残します
+const stampFile=s=>String(s||'').replace(/-/g,'').replace(' ','-').replace(':','');
+function fileStem(p,at){return [stampFile(at),docTitle(p),safe(p.name)||'物件名未入力'].join('_')}
+function fileName(p){return keepState(p)==='saved'&&p.savedFile?p.savedFile:fileStem(p,stamp())+'.pdf'}
 function copyText(txt,box,label){
   const lab=box&&box.previousElementSibling;
   const show=m=>{if(box){box.value=txt;box.hidden=false}if(lab&&label!==false)lab.textContent=m};
@@ -337,7 +419,8 @@ function renderKotei(){
     <label class="field"><span>開始日（月曜に合わせます）</span><input type="date" id="k-start" value="${p.start}"></label>
     <label class="field"><span>期間</span><select id="k-weeks">${[2,3,4,5,6,7,8].map(w=>`<option value="${w}" ${w==p.weeks?'selected':''}>${w}週間</option>`).join('')}</select></label>
   </div>
-  <div class="ktitle"><h2 id="k-title"></h2><span class="hint">空いているマスを押すと作業を追加、バーを押すと編集。工事内容・業者の欄を押すと行を編集できます。</span></div>
+  <div class="ktitle"><h2 id="k-title"></h2><span class="hint" id="k-how"></span></div>
+  <div class="viewbar" id="viewbar"></div>
   <div class="legend"><span><i class="chip kari"></i>仮</span><span><i class="chip kakutei"></i>確定</span><span><i class="chip done"></i>発注書アプリへ渡し済み</span><span style="flex:1"></span><button class="btn small" data-act="allfix">仮をすべて確定にする</button></div>
   <div class="gridbox" id="gridbox"></div>
   <div class="toolbar" style="margin-top:10px"><button class="btn" data-act="addroom">＋ 部屋（区画）を追加</button><button class="btn" data-act="dup">この工程表をコピーして新しく作る</button><button class="btn danger" data-act="delproj">この工程表を削除</button></div>
@@ -370,9 +453,29 @@ function lanes(tasks,s0,days){
   if(!L.length)L.push({end:-1,items:[]});return L;
 }
 function monthHead(s0,days,cls){let mh='',i=0;while(i<days){const m=parts(fromDay(s0+i)).m;let j=i;while(j<days&&parts(fromDay(s0+j)).m===m)j++;mh+=`<th colspan="${j-i}" class="${cls}" style="text-align:left;padding-left:5px;white-space:nowrap">${j-i>=2?m+'月':''}</th>`;i=j}return mh}
+function renderViewbar(){
+  const vb=document.getElementById('viewbar');if(!vb)return;const sz=gsize();
+  vb.innerHTML=`<div class="seg sm" role="group" aria-label="表示のしかた"><button data-vmode="grid" aria-pressed="${ui.mode==='grid'}">表で見る</button><button data-vmode="list" aria-pressed="${ui.mode==='list'}">リストで見る</button></div>
+    ${ui.mode==='grid'?`<div class="seg sm" role="group" aria-label="表の大きさ"><button data-vsize="S" aria-pressed="${sz==='S'}">小</button><button data-vsize="M" aria-pressed="${sz==='M'}">中</button><button data-vsize="L" aria-pressed="${sz==='L'}">大</button></div>`:''}`;
+  vb.querySelectorAll('[data-vmode]').forEach(b=>b.onclick=()=>{ui.mode=b.dataset.vmode;try{localStorage.setItem(KEY+':mode',ui.mode)}catch(e){}ui.scrolled='';renderGrid()});
+  vb.querySelectorAll('[data-vsize]').forEach(b=>b.onclick=()=>{ui.size=b.dataset.vsize;try{localStorage.setItem(KEY+':size',ui.size)}catch(e){}ui.scrolled='';renderGrid()});
+  const how=document.getElementById('k-how');
+  if(how)how.textContent=ui.mode==='list'?'作業を押すと編集、「＋ 日程を追加」で作業を増やせます。工事内容の見出しを押すと行を編集できます。':'空いているマスを押すと作業を追加、バーを押すと編集。工事内容・業者の欄を押すと行を編集できます。';
+}
+function renderList(){
+  const p=proj();const box=document.getElementById('gridbox');box.className='gridbox';
+  const sorted=ts=>ts.slice().sort((a,b)=>a.start.localeCompare(b.start));
+  box.innerHTML=`<div class="klist">${p.rooms.map((room,ri)=>`<section class="lroom"><h3><button class="roombtn" data-act="roomname" data-r="${ri}" title="部屋名を変更">${esc(room.name||'（名前なし）')} ✎</button></h3>
+    ${room.rows.map((row,wi)=>`<div class="lrow"><button class="lhead" data-act="row" data-r="${ri}" data-w="${wi}"><b>${esc(row.trade||'（工事内容なし）')}</b><span>${esc(row.vendor||'業者未設定')} ✎</span></button>
+      ${sorted(row.tasks).map(t=>{const sel=ui.sel&&ui.sel.task===t.id;return `<button class="litem ${t.status==='確定'?'kakutei':'kari'}${t.handed?' done':''}${sel?' sel':''}" data-act="task" data-r="${ri}" data-w="${wi}" data-t="${t.id}"><span class="ld">${t.start===t.end?mdShort(t.start):mdShort(t.start)+'〜'+mdShort(t.end)}</span><span class="ll">${t.handed?'✓ ':''}${esc(t.label||'')}</span><span class="lt">${esc(t.status)}</span></button>`}).join('')}
+      <div><button class="btn small" data-act="addtask" data-r="${ri}" data-w="${wi}">＋ 日程を追加</button></div></div>`).join('')}
+    <div class="laddrow"><select data-act="addrow" data-r="${ri}" aria-label="${esc(room.name)}に工事内容を追加"><option value="">＋ 工事内容を追加</option>${S.lists.trades.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__free">（一覧にない工事を入力）</option></select></div></section>`).join('')||'<p class="hint">「＋ 部屋（区画）を追加」から始めてください。</p>'}</div>`;
+}
 function renderGrid(){
-  renderTitle();refreshKeep();
+  renderTitle();refreshKeep();renderViewbar();
+  if(ui.mode==='list'){renderList();return}
   const p=proj();const s0=toDay(p.start);const days=p.weeks*7;const today=toDay(todayISO());
+  const nv=isPhone();// スマホでは業者を工事内容の下に小さく出して、日付の列を広く使う
   const dcls=i=>{const w=(i%7+1)%7;return 'd'+(w===6?' sat':w===0?' sun':'')+(s0+i===today?' today':'')};
   let dh='',wh='';for(let k=0;k<days;k++){const pp=parts(fromDay(s0+k));dh+=`<th class="${dcls(k)}">${pp.d}</th>`;wh+=`<th class="${dcls(k)}">${WD[pp.w]}</th>`}
   let body='';
@@ -385,7 +488,7 @@ function renderGrid(){
       rowL[wi].forEach((lane,li)=>{
         body+=`<tr class="${first?'rs':''}">`;
         if(first){body+=roomCell();first=false}
-        if(li===0){body+=`<td class="trade" rowspan="${rowL[wi].length}" data-act="row" data-r="${ri}" data-w="${wi}" title="${esc(row.trade)}（押すと行を編集）">${esc(row.trade)}</td><td class="vendor" rowspan="${rowL[wi].length}" data-act="row" data-r="${ri}" data-w="${wi}" title="${esc(row.vendor||'')}">${esc(row.vendor||'—')}</td>`}
+        if(li===0){body+=nv?`<td class="trade" rowspan="${rowL[wi].length}" data-act="row" data-r="${ri}" data-w="${wi}" title="${esc(row.trade)}（押すと行を編集）"><span class="tn">${esc(row.trade)}</span><span class="tv">${esc(row.vendor||'—')}</span></td>`:`<td class="trade" rowspan="${rowL[wi].length}" data-act="row" data-r="${ri}" data-w="${wi}" title="${esc(row.trade)}（押すと行を編集）">${esc(row.trade)}</td><td class="vendor" rowspan="${rowL[wi].length}" data-act="row" data-r="${ri}" data-w="${wi}" title="${esc(row.vendor||'')}">${esc(row.vendor||'—')}</td>`}
         let k=0;
         while(k<days){
           const it=lane.items.find(x=>x.a===k);
@@ -396,12 +499,20 @@ function renderGrid(){
         body+='</tr>';
       });
     });
-    body+=`<tr class="addrow ${first?'rs':''}">${first?roomCell():''}<td colspan="2"><select data-act="addrow" data-r="${ri}" aria-label="${esc(room.name)}に工事内容を追加"><option value="">＋ 工事内容を追加</option>${S.lists.trades.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__free">（一覧にない工事を入力）</option></select></td><td colspan="${days}"></td></tr>`;
+    body+=`<tr class="addrow ${first?'rs':''}">${first?roomCell():''}<td colspan="${nv?1+days:2}"><select data-act="addrow" data-r="${ri}" style="left:${nv?48:68}px" aria-label="${esc(room.name)}に工事内容を追加"><option value="">＋ 工事内容を追加</option>${S.lists.trades.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__free">（一覧にない工事を入力）</option></select></td>${nv?'':`<td colspan="${days}"></td>`}</tr>`;
   });
-  document.getElementById('gridbox').innerHTML=`<table class="grid"><thead>
-    <tr><th class="room" rowspan="3">部屋</th><th class="trade" rowspan="3" style="cursor:default">工事内容</th><th class="vendor" rowspan="3" style="cursor:default">施工業者</th>${monthHead(s0,days,'')}</tr>
-    <tr>${dh}</tr><tr>${wh}</tr></thead><tbody>${body||`<tr><td colspan="${days+3}" style="padding:16px">「＋ 部屋（区画）を追加」から始めてください。</td></tr>`}</tbody></table>`;
+  const gb=document.getElementById('gridbox');gb.className='gridbox '+gsize();
+  // スマホでは日付の列幅をそろえる（長い作業メモで列が広がって、工事内容の列が押されないように）。パソコンは今までどおり
+  const dw={S:22,M:28,L:40}[gsize()];const fw=[44,100];
+  gb.innerHTML=`<table class="grid"${nv?` style="table-layout:fixed;width:${fw[0]+fw[1]+days*dw}px"`:''}>${nv?`<colgroup>${fw.map(w=>`<col style="width:${w}px">`).join('')}${`<col style="width:${dw}px">`.repeat(days)}</colgroup>`:''}<thead>
+    <tr><th class="room" rowspan="3">部屋</th><th class="trade" rowspan="3" style="cursor:default">${nv?'工事内容<br><span style="font-size:10px">業者</span>':'工事内容'}</th>${nv?'':'<th class="vendor" rowspan="3" style="cursor:default">施工業者</th>'}${monthHead(s0,days,'')}</tr>
+    <tr>${dh}</tr><tr>${wh}</tr></thead><tbody>${body||`<tr><td colspan="${days+(nv?2:3)}" style="padding:16px">「＋ 部屋（区画）を追加」から始めてください。</td></tr>`}</tbody></table>`;
+  // 工程表を開いたときは、今日の列が見えるところまで横にずらす
+  const key=p.id+'|'+gsize()+'|'+nv;
+  if(ui.scrolled!==key){ui.scrolled=key;const th=gb.querySelector('thead th.today');const fix=gb.querySelector('thead th.trade');
+    if(th&&fix){const left=fix.offsetLeft+fix.offsetWidth+(nv?0:(gb.querySelector('thead th.vendor')||{offsetWidth:0}).offsetWidth);gb.scrollLeft=Math.max(0,th.offsetLeft-left-(gb.clientWidth-left)*0.15)}}
 }
+if(mqPhone.addEventListener)mqPhone.addEventListener('change',()=>{if(ui.tab==='kotei'){ui.scrolled='';renderGrid()}});
 function newProject(m){
   const base={id:uid(),name:'',address:'',anken:'',masterId:'',start:mondayOf(todayISO()),weeks:4,notes:'※工事は進捗状況により随時変更となります。',cautions:'',rooms:[]};
   if(m){
@@ -417,16 +528,17 @@ view.addEventListener('click',e=>{
   const p=proj();const a=el.dataset.act;
   if(a==='add'){const row=p.rooms[el.dataset.r].rows[el.dataset.w];const d=fromDay(toDay(p.start)+Number(el.dataset.k));const t={id:uid(),start:d,end:d,label:'',status:'仮'};row.tasks.push(t);ui.sel={r:+el.dataset.r,w:+el.dataset.w,task:t.id};changed();openEditor()}
   else if(a==='task'){ui.sel={r:+el.dataset.r,w:+el.dataset.w,task:el.dataset.t};renderGrid();openEditor()}
+  else if(a==='addtask'){const row=p.rooms[el.dataset.r].rows[el.dataset.w];const s0=toDay(p.start),n=toDay(todayISO());const d=n>=s0&&n<s0+p.weeks*7?todayISO():p.start;const t={id:uid(),start:d,end:d,label:'',status:'仮'};row.tasks.push(t);ui.sel={r:+el.dataset.r,w:+el.dataset.w,task:t.id};changed();openEditor();setTimeout(()=>{const s=document.getElementById('e-start');if(s&&!isPhone())s.focus()},0)}
   else if(a==='row'){showRowEditor(+el.dataset.r,+el.dataset.w)}
   else if(a==='addroom'){const n=p.rooms.length;p.rooms.push({id:uid(),name:n?(n+1)+'01号室':'101号室',rows:[]});changed();showRoomEditor(p.rooms.length-1)}
   else if(a==='roomname'){showRoomEditor(+el.dataset.r)}
   else if(a==='newopen'){document.getElementById('k-newbox').hidden=false}
   else if(a==='newcancel'){document.getElementById('k-newbox').hidden=true}
   else if(a==='newgo'){const id=document.getElementById('k-nm').value;const m=hachuMasters().find(x=>x.id===id)||null;newProject(m);ui.sel=null;editor.hidden=true;renderKotei()}
-  else if(a==='dup'){const np=JSON.parse(JSON.stringify(p,(k,v)=>SKIP.includes(k)?undefined:v));np.id=uid();np.name=(p.name||'')+'（コピー）';np.rooms.forEach(r=>{r.id=uid();r.rows.forEach(w=>{w.id=uid();w.tasks.forEach(t=>{t.id=uid()})})});S.projects.push(np);setPid(np.id);save();ui.sel=null;editor.hidden=true;renderKotei()}
+  else if(a==='dup'){const np=JSON.parse(JSON.stringify(p,(k,v)=>SKIP.includes(k)?undefined:v));np.id=uid();delete np.sample;np.name=(p.name||'')+'（コピー）';np.rooms.forEach(r=>{r.id=uid();r.rows.forEach(w=>{w.id=uid();w.tasks.forEach(t=>{t.id=uid()})})});S.projects.push(np);setPid(np.id);save();ui.sel=null;editor.hidden=true;renderKotei()}
   else if(a==='allfix'){const n=p.rooms.reduce((s,r)=>s+r.rows.reduce((s2,w)=>s2+w.tasks.filter(t=>t.status==='仮').length,0),0);if(!n){flashMsg('仮の作業はありません。');return}
     showConfirm(`仮の作業 ${n}件 をすべて「確定」にしますか？ タイトルの（仮）が外れます。`,()=>{p.rooms.forEach(r=>r.rows.forEach(w=>w.tasks.forEach(t=>{t.status='確定'})));changed()},'確定にする',false)}
-  else if(a==='delproj'){showConfirm('この工程表を削除しますか？ 元に戻せません。（ドライブに保存したPDFは消えません）',()=>{S.projects=S.projects.filter(x=>x.id!==p.id);if(!S.projects.length)newProject(null);setPid(S.projects[0].id);save();renderKotei()})}
+  else if(a==='delproj'){showConfirm('この工程表を削除しますか？ ドライブに接続していると、ほかの端末からも消えます。（保存したPDF・スプレッドシートは消えません。消したいときは先に「保存した履歴」から削除してください）',()=>{S.projects=S.projects.filter(x=>x.id!==p.id);if(!S.projects.length)newProject(null);setPid(S.projects[0].id);save();renderKotei()})}
 });
 view.addEventListener('change',e=>{
   if(ui.tab!=='kotei')return;const el=e.target;
@@ -616,16 +728,17 @@ function getToken(){
 async function fetchEmail(){try{const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+G.token}});const j=await r.json();G.email=(j.user&&j.user.emailAddress)||G.email;lsg('email',G.email)}catch(e){}
   try{const f=await findOrMakeFolder(APP_FOLDER,'root');G.rootUrl=isHttps(f.webViewLink)?f.webViewLink:''}catch(e){}paintLogin()}
 function signOut(){try{if(G.token&&window.google&&google.accounts)google.accounts.oauth2.revoke(G.token,()=>{})}catch(e){}G.token=null;G.exp=0;G.email='';G.rootUrl='';lsg('on','');lsg('email','');paintLogin();render()}
-function connect(){return getToken().then(()=>{paintLogin();render();return true},e=>{const el=document.getElementById('g-err');if(el)el.textContent=(e&&e.message)||'Googleに接続できませんでした';return false})}
+function connect(){return getToken().then(()=>{paintLogin();render();syncNow(true);return true},e=>{const el=document.getElementById('g-err');if(el)el.textContent=(e&&e.message)||'Googleに接続できませんでした';return false})}
 function paintLogin(){
   const el=document.getElementById('login');if(!el)return;
   if(!gReady()){el.innerHTML='<div class="card drive"><b>Googleドライブ保存（準備中）</b><p class="hint">設定が終わると、工程表のPDFがGoogleドライブに案件ごとに保存されます。今はこの端末にダウンロードされます。</p></div>';return}
   if(signedIn()){
-    el.innerHTML=`<div class="card drive on"><span class="syncchip">✓ ドライブに接続中</span><span class="hint">${esc(G.email||'Googleアカウント')} のドライブ「${esc(APP_FOLDER)}」フォルダに案件ごとに保存します。</span><span style="flex:1"></span>${G.rootUrl?`<a class="btn small" href="${esc(G.rootUrl)}" target="_blank" rel="noopener">ドライブで開く</a>`:''}<button class="btn small" id="g-out">接続を解除</button></div>`;
+    el.innerHTML=`<div class="card drive on"><span class="syncchip">✓ ドライブに接続中</span><span class="hint">${esc(G.email||'Googleアカウント')} のドライブ「${esc(APP_FOLDER)}」フォルダに案件ごとに保存します。</span><span style="flex:1"></span><button class="btn small" id="g-sync-now">今すぐ同期</button>${G.rootUrl?`<a class="btn small" href="${esc(G.rootUrl)}" target="_blank" rel="noopener">ドライブで開く</a>`:''}<button class="btn small" id="g-out">接続を解除</button><span class="syncline" id="g-sync" style="flex-basis:100%"></span></div>`;
+    document.getElementById('g-sync-now').onclick=()=>syncNow(true);paintSync();
     document.getElementById('g-out').onclick=e=>{const b=e.currentTarget;if(b.dataset.armed){signOut()}else{b.dataset.armed='1';b.textContent='もう一度で解除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='接続を解除'}},3000)}};
     return;
   }
-  el.innerHTML=`<div class="card drive"><b>Googleドライブ</b><p class="hint">${wasOn()?`前回は ${esc(G.email||'Googleアカウント')} のドライブに保存していました。開いたとき（と約1時間ごと）に下のボタンで接続してください。`:`接続すると、工程表のPDFがGoogleドライブの「${esc(APP_FOLDER)}」フォルダに案件ごとに保存され、パソコンとスマホのどちらからでも確認できます。`}</p><button class="btn primary drivebtn" id="g-in">${wasOn()?'Googleドライブに接続する':'Googleでログインして接続'}</button><p class="hint" id="g-err" style="color:var(--danger);margin:0"></p></div>`;
+  el.innerHTML=`<div class="card drive"><b>Googleドライブ</b><p class="hint">${wasOn()?`前回は ${esc(G.email||'Googleアカウント')} のドライブに保存していました。開いたとき（と約1時間ごと）に下のボタンで接続してください。接続すると、ほかの端末で作った内容も読み込みます。`:`接続すると、工程表のPDFとスプレッドシートがGoogleドライブの「${esc(APP_FOLDER)}」フォルダに案件ごとに保存されます。作成中の内容も自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。`}</p>${wasOn()&&lsg('dirty')==='1'?'<p class="note warn" style="margin:0">この端末で変えた内容が、まだドライブに送られていません。接続すると送ります。</p>':''}<button class="btn primary drivebtn" id="g-in">${wasOn()?'Googleドライブに接続する':'Googleでログインして接続'}</button><p class="hint" id="g-err" style="color:var(--danger);margin:0"></p></div>`;
   document.getElementById('g-in').onclick=connect;
 }
 async function gapi(path,opt){
@@ -643,17 +756,197 @@ async function findOrMakeFolder(name,parent){
   if(j.files&&j.files.length)return j.files[0];
   return gapi('files?fields=id,webViewLink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})});
 }
-async function driveSave(folderName,fileName,blob){
-  const root=await findOrMakeFolder(APP_FOLDER,'root');
-  const folder=await findOrMakeFolder(folderName,root.id);
-  const q=`name='${qEsc(fileName)}' and '${folder.id}' in parents and trashed=false`;
-  const ex=await gapi('files?q='+encodeURIComponent(q)+'&fields=files(id)');
-  for(const f of (ex.files||[]))await gapi('files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+const UPF='fields=id,name,webViewLink,modifiedTime';
+async function driveUpload(o){
+  if(o.id)return gapi(`https://www.googleapis.com/upload/drive/v3/files/${o.id}?uploadType=media&${UPF}`,{method:'PATCH',headers:{'Content-Type':o.blob.type||'application/octet-stream'},body:o.blob});
+  const meta={name:o.name,parents:o.parents};if(o.mimeType)meta.mimeType=o.mimeType;if(o.appProperties)meta.appProperties=o.appProperties;
   const fd=new FormData();
-  fd.append('metadata',new Blob([JSON.stringify({name:fileName,parents:[folder.id],mimeType:'application/pdf'})],{type:'application/json'}));
-  fd.append('file',blob,fileName);
-  const f=await gapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',{method:'POST',body:fd});
-  return{url:f.webViewLink,folderUrl:folder.webViewLink};
+  fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));
+  fd.append('file',o.blob,o.name);
+  return gapi(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&${UPF}`,{method:'POST',body:fd});
+}
+const trashFile=id=>gapi('files/'+id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+async function listFiles(q,fields,order){
+  let out=[],tok='';
+  for(let i=0;i<10;i++){const j=await gapi('files?q='+encodeURIComponent(q)+'&pageSize=200&orderBy='+encodeURIComponent(order||'createdTime desc')+'&fields='+encodeURIComponent('nextPageToken,files('+fields+')')+(tok?'&pageToken='+encodeURIComponent(tok):''));out=out.concat(j.files||[]);tok=j.nextPageToken;if(!tok)break}
+  return out;
+}
+/* 保存（版）：案件フォルダに「日時_工程表_物件名.pdf」と同じ名前のスプレッドシートを並べて残す。上書きしません */
+async function driveSaveVersion(p,stem,pdf,xlsx){
+  const root=await findOrMakeFolder(APP_FOLDER,'root');
+  const folder=await findOrMakeFolder(ankenOf(p),root.id);
+  const ap={app:'kotei',pid:p.id,ver:String(Date.now())};
+  const f=await driveUpload({name:stem+'.pdf',parents:[folder.id],mimeType:'application/pdf',appProperties:ap,blob:pdf});
+  let sh=null,sheetErr='';
+  if(xlsx){try{sh=await driveUpload({name:stem,parents:[folder.id],mimeType:'application/vnd.google-apps.spreadsheet',appProperties:ap,blob:xlsx})}catch(e){sheetErr=(e&&e.message)||'不明'}}
+  return{url:f.webViewLink,folderUrl:folder.webViewLink,sheetUrl:sh&&sh.webViewLink,sheetErr};
+}
+
+/* ---------- 作成中データの自動バックアップ・端末間の共有 ----------
+   マイドライブ／工程表アプリ／作成中データ（自動バックアップ）／
+     工程表データ（最新）.json   … 同じアカウントの端末どうしで共有する最新の内容
+     工程表データ_YYYY-MM-DD.json … 日ごとのバックアップ（その日の最後の内容）
+   工程表ごとに変更日時を持ち、新しいほうを残す。削除した工程表は削除の記録で消す */
+const DATA_FOLDER='作成中データ（自動バックアップ）';
+const LIVE_NAME='工程表データ（最新）.json';
+const SYNC={busy:false,again:false,t:null,gen:0,lastPull:0,err:'',msg:''};
+function markDirty(){SYNC.gen++;lsg('dirty','1');scheduleSync(2500);paintSync()}
+function scheduleSync(ms){clearTimeout(SYNC.t);if(!signedIn())return;SYNC.t=setTimeout(()=>syncNow(false),ms||2500)}
+const dataKey=o=>JSON.stringify([o.company,o.lists,o.metaAt||0,o.projects,o.deleted||{}]);
+function payload(){return{app:'kotei',v:1,savedAt:new Date().toISOString(),by:G.email||'',company:S.company,lists:S.lists,metaAt:S.metaAt||0,projects:S.projects,deleted:S.deleted||{}}}
+async function dataFolder(){const root=await findOrMakeFolder(APP_FOLDER,'root');return findOrMakeFolder(DATA_FOLDER,root.id)}
+async function findLive(){
+  const fs=await listFiles("appProperties has { key='kind' and value='kotei-live' } and trashed=false",'id,modifiedTime','modifiedTime desc');
+  return fs[0]?fs[0].id:'';
+}
+function mergeIn(R){
+  if(!R||!Array.isArray(R.projects))return false;
+  const before=dataKey(S);const cur=proj();
+  const del=Object.assign({},R.deleted||{});Object.entries(S.deleted||{}).forEach(([k,v])=>{del[k]=Math.max(del[k]||0,v)});
+  const gone=p=>del[p.id]&&del[p.id]>=(p.updatedAt||0);
+  const rmap=new Map(R.projects.map(p=>[p.id,p]));const seen=new Set();const out=[];
+  S.projects.forEach(lp=>{
+    seen.add(lp.id);const rp=rmap.get(lp.id);
+    if(!rp&&lp.sample&&!lp.updatedAt&&R.projects.length)return; // 触っていないサンプルは持ち込まない
+    const w=rp&&(rp.updatedAt||0)>(lp.updatedAt||0)?rp:lp;
+    if(!gone(w))out.push(w);
+  });
+  R.projects.forEach(rp=>{if(!seen.has(rp.id)&&!gone(rp))out.push(rp)});
+  S.projects=out;S.deleted=del;
+  if((R.metaAt||0)>(S.metaAt||0)){S.company=R.company||S.company;S.lists=R.lists||S.lists;S.metaAt=R.metaAt}
+  normalize();
+  if(!S.projects.length)S.projects.push({id:uid(),name:'',address:'',anken:'',masterId:'',start:mondayOf(todayISO()),weeks:4,notes:'※工事は進捗状況により随時変更となります。',cautions:'',rooms:[{id:uid(),name:'全体',rows:[]}],updatedAt:Date.now()});
+  if(!S.projects.some(p=>p.id===ui.pid))setPid(S.projects[0].id);
+  rebaseline();persist();
+  const changedNow=before!==dataKey(S);
+  if(changedNow){
+    if(proj()!==cur){ui.sel=null;editor.hidden=true}
+    const a=document.activeElement;
+    // 入力中は描き直さない（打っている文字が消えないように）
+    if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&(view.contains(a)||editor.contains(a))))render();
+  }
+  return changedNow;
+}
+async function syncNow(manual){
+  if(!signedIn()){paintSync();return false}
+  if(SYNC.busy){SYNC.again=true;return false}
+  SYNC.busy=true;SYNC.err='';SYNC.msg='同期しています…';paintSync();
+  let ok=false;
+  try{
+    const folder=await dataFolder();
+    const id=await findLive();
+    let R=null;if(id){try{R=await gapi('files/'+id+'?alt=media')}catch(e){R=null}}
+    SYNC.lastPull=Date.now();
+    const got=R?mergeIn(R):false;
+    const gen=SYNC.gen;
+    if(!R||dataKey(R)!==dataKey(S)){
+      const blob=new Blob([JSON.stringify(payload())],{type:'application/json'});
+      await driveUpload(id?{id,blob}:{name:LIVE_NAME,parents:[folder.id],mimeType:'application/json',appProperties:{app:'kotei',kind:'kotei-live'},blob});
+      await dailySnap(folder,blob);
+    }
+    if(SYNC.gen===gen)lsg('dirty','');
+    lsg('synced',stamp());ok=true;
+    SYNC.msg=got&&manual?'ほかの端末の変更を読み込みました。':'';
+  }catch(e){SYNC.err=(e&&e.message)||'同期できませんでした'}
+  finally{SYNC.busy=false;paintSync();if(SYNC.again){SYNC.again=false;scheduleSync(1500)}}
+  return ok;
+}
+// 日ごとのバックアップ。同じ日は1つのファイルを更新し、30分に1回まで
+async function dailySnap(folder,blob,force){
+  const day=todayISO();const last=Number(lsg('snapAt')||0);
+  if(!force&&lsg('snapDay')===day&&Date.now()-last<30*60e3)return;
+  const name='工程表データ_'+day+'.json';
+  const ex=await listFiles(`name='${qEsc(name)}' and '${folder.id}' in parents and trashed=false`,'id','modifiedTime desc');
+  await driveUpload(ex[0]?{id:ex[0].id,blob}:{name,parents:[folder.id],mimeType:'application/json',appProperties:{app:'kotei',kind:'kotei-snap',day},blob});
+  lsg('snapDay',day);lsg('snapAt',String(Date.now()));
+}
+function paintSync(){
+  const el=document.getElementById('g-sync');if(!el)return;
+  const dirty=lsg('dirty')==='1';const last=lsg('synced');
+  el.className='syncline'+(SYNC.err?' err':'');
+  el.textContent=SYNC.err?'同期できませんでした：'+SYNC.err:SYNC.busy?'同期しています…':SYNC.msg?SYNC.msg:dirty?'変更をドライブに送る準備中…':last?'作成中の内容もドライブにバックアップ済み（最終 '+stShort(last)+'）':'作成中の内容もドライブにバックアップします。';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&signedIn()&&Date.now()-SYNC.lastPull>15000)syncNow(false)});
+setInterval(()=>{if(document.visibilityState==='visible'&&signedIn()&&!SYNC.busy&&Date.now()-SYNC.lastPull>90000)syncNow(false)},30000);
+
+/* ---------- スプレッドシート（Excel形式で作り、ドライブでGoogleスプレッドシートに変換） ---------- */
+const XLSX_URLS=['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
+let xlsxLoading=null;
+function loadExcel(){
+  if(window.ExcelJS)return Promise.resolve();
+  if(xlsxLoading)return xlsxLoading;
+  xlsxLoading=(async()=>{for(const u of XLSX_URLS){try{await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});if(window.ExcelJS)return}catch(e){}}xlsxLoading=null;throw{message:'スプレッドシートの部品を読み込めませんでした'}})();
+  return xlsxLoading;
+}
+async function buildXlsx(p){
+  await loadExcel();
+  const s0=toDay(p.start),days=p.weeks*7;const rc=showRoomCol(p);const fc=rc?3:2;const last=fc+days;const c=S.company;
+  const wb=new ExcelJS.Workbook();wb.creator=c.name||'工程表アプリ';wb.created=new Date();
+  const ws=wb.addWorksheet('工程表',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}},views:[{state:'frozen',xSplit:fc,ySplit:7,showGridLines:false}]});
+  const FONT='BIZ UDPゴシック';
+  const thin={style:'thin',color:{argb:'FF8C8C8C'}};const box={top:thin,left:thin,bottom:thin,right:thin};
+  const fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
+  const wcol=i=>{const w=(i%7+1)%7;return w===6?'FFE8EEF9':w===0?'FFFBE9E9':null};
+  const C=i=>fc+1+i;
+  const cols=[];if(rc)cols.push({width:10});cols.push({width:18},{width:14});for(let i=0;i<days;i++)cols.push({width:4.6});ws.columns=cols;
+  const put=(r,col,v,st)=>{const cell=ws.getCell(r,col);cell.value=v;cell.font=Object.assign({name:FONT,size:10},st&&st.font);if(st&&st.fill)cell.fill=st.fill;if(st&&st.align)cell.alignment=st.align;if(st&&st.border)cell.border=st.border;return cell};
+  // 見出し
+  ws.mergeCells(1,1,1,last);put(1,1,docTitle(p),{font:{size:18,bold:true},align:{horizontal:'center',vertical:'middle'}});ws.getRow(1).height=30;
+  const mid=Math.max(fc+1,last-12);
+  ws.mergeCells(2,2,2,mid);ws.mergeCells(3,2,3,mid);
+  put(2,1,'物件名',{fill:fill('FFF0F0F0'),border:box,align:{horizontal:'center'}});put(2,2,p.name||'',{font:{bold:true,size:12},border:box});
+  put(3,1,'現場住所',{fill:fill('FFF0F0F0'),border:box,align:{horizontal:'center'}});put(3,2,p.address||'',{font:{bold:true},border:box});
+  ws.mergeCells(2,mid+1,2,last);ws.mergeCells(3,mid+1,3,last);ws.mergeCells(4,mid+1,4,last);
+  put(2,mid+1,c.name||'',{font:{bold:true,size:11},align:{horizontal:'right'}});
+  put(3,mid+1,[c.tantou&&'担当：'+c.tantou,c.mobile&&'携帯：'+c.mobile,c.tel&&'TEL '+c.tel,c.fax&&'FAX '+c.fax].filter(Boolean).join('　'),{align:{horizontal:'right'}});
+  put(4,mid+1,'作成日 '+jpLong(paperDate(p)),{align:{horizontal:'right'}});
+  // 表の見出し（5〜7行目）
+  const hst={border:box,align:{horizontal:'center',vertical:'middle'},fill:fill('FFF7F7F7')};
+  let hc=1;if(rc){ws.mergeCells(5,1,7,1);put(5,1,'部屋',hst);hc=2}
+  ws.mergeCells(5,hc,7,hc);put(5,hc,'工事内容',hst);ws.mergeCells(5,hc+1,7,hc+1);put(5,hc+1,'施工業者',hst);
+  let i=0;while(i<days){const m=parts(fromDay(s0+i)).m;let j=i;while(j<days&&parts(fromDay(s0+j)).m===m)j++;if(j-i>1)ws.mergeCells(5,C(i),5,C(j-1));put(5,C(i),m+'月',{border:box,font:{bold:true},align:{horizontal:'left'}});i=j}
+  for(let k=0;k<days;k++){const pp=parts(fromDay(s0+k));const f=wcol(k);
+    put(6,C(k),pp.d,{border:box,align:{horizontal:'center'},fill:f?fill(f):undefined});
+    put(7,C(k),WD[pp.w],{border:box,align:{horizontal:'center'},fill:f?fill(f):undefined,font:{size:9}})}
+  // 作業（行は工程表と同じく、重なる作業は段を分ける）
+  let r=8;
+  p.rooms.forEach(room=>{
+    const rowL=room.rows.map(w=>lanes(w.tasks,s0,days));const r0=r;
+    const fillEmpty=rr=>{for(let k=0;k<days;k++){const f=wcol(k);const cell=ws.getCell(rr,C(k));cell.border=box;if(f)cell.fill=fill(f)}};
+    if(!room.rows.length){fillEmpty(r);put(r,hc,'',{border:box});put(r,hc+1,'',{border:box});r++}
+    room.rows.forEach((w,wi)=>{
+      const n=rowL[wi].length;
+      if(n>1){ws.mergeCells(r,hc,r+n-1,hc);ws.mergeCells(r,hc+1,r+n-1,hc+1)}
+      put(r,hc,w.trade||'',{border:box,align:{vertical:'middle'}});put(r,hc+1,w.vendor||'',{border:box,align:{vertical:'middle'},font:{size:9}});
+      rowL[wi].forEach(lane=>{
+        fillEmpty(r);ws.getRow(r).height=24;
+        lane.items.forEach(it=>{const t=it.t;const k1=C(it.a),k2=C(it.b);if(k2>k1)ws.mergeCells(r,k1,r,k2);
+          const kak=t.status==='確定';
+          put(r,k1,t.label||(kak?'':'（仮）'),{fill:fill(kak?'FF2A4D8F':'FFFBF0DC'),font:{size:9,bold:kak,color:{argb:kak?'FFFFFFFF':'FF1D2430'}},align:{vertical:'middle',horizontal:it.a===it.b?'center':'left',wrapText:true,shrinkToFit:it.a===it.b},
+            border:kak?box:{top:{style:'dashed',color:{argb:'FFB7791F'}},bottom:{style:'dashed',color:{argb:'FFB7791F'}},left:{style:'dashed',color:{argb:'FFB7791F'}},right:{style:'dashed',color:{argb:'FFB7791F'}}}})});
+        r++;
+      });
+    });
+    if(rc){if(r-1>r0)ws.mergeCells(r0,1,r-1,1);put(r0,1,room.name||'',{border:box,font:{bold:true},align:{horizontal:'center',vertical:'middle',wrapText:true}})}
+  });
+  // 注意事項・備考・凡例
+  r++;const half=Math.max(fc+2,Math.floor((last)/2));
+  const cautions=String(p.cautions||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  ws.mergeCells(r,1,r+3,half);put(r,1,'★注意事項\n'+cautions.join('\n'),{border:box,align:{vertical:'top',wrapText:true},font:{size:9}});
+  ws.mergeCells(r,half+1,r+3,last);put(r,half+1,'備考\n'+(p.notes||''),{border:box,align:{vertical:'top',wrapText:true},font:{size:9}});
+  for(let k=0;k<4;k++)ws.getRow(r+k).height=18;
+  r+=5;put(r,1,'■ 確定',{font:{color:{argb:'FF2A4D8F'},bold:true}});put(r,hc+1,'□ 仮（日程が変わる可能性があります）',{font:{color:{argb:'FFB7791F'}}});
+  // 2枚目：作業の一覧（並べ替え・集計しやすい形）
+  const ls=wb.addWorksheet('作業一覧',{views:[{state:'frozen',ySplit:1}]});
+  ls.columns=[{header:'部屋',width:12},{header:'工事内容',width:18},{header:'施工業者',width:16},{header:'開始日',width:12},{header:'終了日',width:12},{header:'日数',width:6},{header:'作業メモ',width:30},{header:'状態',width:8},{header:'発注書アプリへ',width:12}];
+  ls.getRow(1).eachCell(cell=>{cell.font={name:FONT,bold:true};cell.fill=fill('FFF0F0F0');cell.border=box});
+  const dt=iso=>{const q=parts(iso);return new Date(Date.UTC(q.y,q.m-1,q.d))};
+  p.rooms.forEach(room=>room.rows.forEach(w=>w.tasks.slice().sort((a,b)=>a.start.localeCompare(b.start)).forEach(t=>{
+    const row=ls.addRow([room.name||'',w.trade||'',w.vendor||'',dt(t.start),dt(t.end),toDay(t.end)-toDay(t.start)+1,t.label||'',t.status,t.handed?'渡し済み':'']);
+    row.eachCell(cell=>{cell.font={name:FONT,size:10};cell.border=box});row.getCell(4).numFmt='yyyy/m/d';row.getCell(5).numFmt='yyyy/m/d';
+  })));
+  const buf=await wb.xlsx.writeBuffer();
+  return new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
 /* ---------- 確認・保存・送信（①入力 → ②PDFで確認 → ③ドライブに保存 → ④LINE・メールで送る） ---------- */
@@ -661,7 +954,7 @@ const PV={key:'',blob:null,img:''};
 const pvKey=p=>sig(p)+'|'+paperDate(p);
 async function ensurePdf(p){if(PV.key===pvKey(p)&&PV.blob)return PV;paintPaper(p);const r=await makePdf(document.getElementById('k-paper'));PV.key=pvKey(p);PV.blob=r.blob;PV.img=r.img;return PV}
 function sendButtons(){
-  return `<button class="btn primary big" data-send="share">LINE・メールで送る（PDF付き）</button><button class="btn" data-send="mail">メールを作る</button><button class="btn" data-send="line">LINEに文面だけ送る</button><button class="btn" data-send="copy">文面をコピー</button><button class="btn" data-send="local">PDFを端末に保存</button>`;
+  return `<button class="btn primary big" data-send="share">LINE・メールで送る（PDF付き）</button><button class="btn" data-send="mail">メールを作る</button><button class="btn" data-send="line">LINEに文面だけ送る</button><button class="btn" data-send="copy">文面をコピー</button><button class="btn" data-send="local">PDFを端末に保存</button><button class="btn" data-send="xlsx">エクセルを端末に保存</button>`;
 }
 function scheduleText(p){
   const c=S.company;const out=[`【${docTitle(p)}】${p.name||''}`,p.address?'現場住所：'+p.address:'',''];
@@ -683,19 +976,71 @@ function refreshKeep(){
   const box=document.getElementById('keep');if(!box)return;
   const p=proj();const st=keepState(p);const saved=st==='saved';
   const li=(n,l,c)=>`<li class="${c}">${n} ${l}</li>`;
-  const links=saved?`${isHttps(p.driveUrl)?`<a class="btn" href="${esc(p.driveUrl)}" target="_blank" rel="noopener">ドライブのPDFを開く</a>`:''}${isHttps(p.folderUrl)?`<a class="btn" href="${esc(p.folderUrl)}" target="_blank" rel="noopener">案件フォルダを開く</a>`:''}`:'';
+  const links=saved?`${isHttps(p.driveUrl)?`<a class="btn" href="${esc(p.driveUrl)}" target="_blank" rel="noopener">ドライブのPDFを開く</a>`:''}${isHttps(p.sheetUrl)?`<a class="btn" href="${esc(p.sheetUrl)}" target="_blank" rel="noopener">スプレッドシートを開く</a>`:''}${isHttps(p.folderUrl)?`<a class="btn" href="${esc(p.folderUrl)}" target="_blank" rel="noopener">案件フォルダを開く</a>`:''}`:'';
   box.innerHTML=`<h3>確認・保存・送信 <span class="status ${saved?'done':st==='changed'?'warn':''}">${saved?'保存済み（'+esc(stShort(p.savedAt))+'）':st==='changed'?'保存後に変更あり':'まだ保存していません'}</span></h3>
     <ol class="fsteps">${li('①','入力',saved?'ok':'cur')}${li('②','PDFで確認',saved?'ok':'')}${li('③',gReady()?'ドライブに保存':'保存',saved?'ok':'')}${li('④','LINE・メールで送る',saved?'cur':'')}</ol>
-    <div class="fname">保存先：${esc(APP_FOLDER)} ／ ${esc(ankenOf(p))} ／ ${esc(fileName(p))}</div>
+    <div class="fname">保存先：${esc(APP_FOLDER)} ／ ${esc(ankenOf(p))} ／ ${esc(saved&&p.savedFile?p.savedFile.replace(/\.pdf$/,''):fileStem(p,'YYYY-MM-DD hh:mm').replace('YYYYMMDD-hhmm','保存した日時'))}（PDF${gReady()?'とスプレッドシート':''}）</div>
     ${st==='changed'?`<div class="note warn">${esc(stShort(p.savedAt))} に保存したあと内容が変わりました。もう一度「PDFで確認する」から保存してから送ってください。</div>`:''}
     ${saved?`<div class="actions">${sendButtons()}</div><div class="actions">${links}<button class="btn" data-flow="preview">PDFを見る</button></div>`:`<div class="actions"><button class="btn primary big" data-flow="preview">PDFで確認する</button></div>`}
-    <p class="hint" id="k-msg" style="margin:0">${ui.flash?esc(ui.flash):saved?'保存済みです。LINEやメールで送ってください。':'確認画面でPDFを見てから保存します。同じ日に保存し直すと、ドライブのPDFは新しい内容に置き換わります。'}</p>
-    <textarea class="copybox" id="k-box" hidden readonly></textarea>`;
+    <p class="hint" id="k-msg" style="margin:0">${ui.flash?esc(ui.flash):saved?'保存済みです。LINEやメールで送ってください。':'確認画面でPDFを見てから保存します。保存するたびに日時付きで新しく残るので、前の版も消えません。'}</p>
+    <textarea class="copybox" id="k-box" hidden readonly></textarea>
+    ${gReady()?`<details class="hist" id="k-hist" ${ui.histOpen?'open':''}><summary>保存した履歴（いつ保存したか・古いものの削除）</summary><div id="k-histbody">${histBody(p)}</div></details>`:''}`;
   ui.flash='';
+  const hd=document.getElementById('k-hist');
+  if(hd){hd.ontoggle=()=>{ui.histOpen=hd.open;if(hd.open&&signedIn()&&!(ui.hist&&ui.hist.pid===p.id))loadHist(p)};bindHist(p);if(hd.open&&signedIn()&&!(ui.hist&&ui.hist.pid===p.id))loadHist(p)}
   const mb=document.getElementById('mbar');
   if(mb)mb.innerHTML=saved?'<button class="btn primary big" data-send="share">LINE・メールで送る</button>':'<button class="btn primary big" data-flow="preview">PDFで確認する</button>';
   document.querySelectorAll('#keep [data-flow], #mbar [data-flow]').forEach(b=>b.onclick=openPreview);
   document.querySelectorAll('#keep [data-send], #mbar [data-send]').forEach(b=>b.onclick=()=>send(b.dataset.send,b));
+}
+const fmtT=iso=>{const d=new Date(iso);if(isNaN(d))return'';return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtY=iso=>{const d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'年'};
+function histBody(p){
+  if(!signedIn())return `<p class="hint">Googleドライブに接続すると、この工程表を保存した履歴を見たり、古いものを削除したりできます。</p><button class="btn" data-h="connect">Googleドライブに接続する</button>`;
+  const H=ui.hist;
+  if(!H||H.pid!==p.id)return '<p class="hint">読み込んでいます…</p>';
+  if(H.err)return `<p class="hint" style="color:var(--danger)">読み込めませんでした：${esc(H.err)}</p><button class="btn" data-h="reload">もう一度読み込む</button>`;
+  if(!H.rows.length)return '<p class="hint">ドライブに保存した版はまだありません。（この機能より前に保存したPDFは、案件フォルダを開いて確認・削除してください）</p>';
+  const thisYear=new Date().getFullYear()+'年';
+  return `<p class="hint" style="margin:4px 0">新しい順です。削除するとドライブのゴミ箱に移ります（30日間はゴミ箱から元に戻せます）。</p>
+    <div class="hlist">${H.rows.map((v,i)=>`<div class="hrow"><label><input type="checkbox" data-hv="${esc(v.ver)}"><span><span class="ht">${fmtY(v.t)===thisYear?'':esc(fmtY(v.t))}${esc(fmtT(v.t))}</span> ${i===0?'<span class="tag">最新</span>':''}<br><span class="hn">${esc(v.name)}</span></span></label>
+      ${v.pdf&&isHttps(v.pdf.webViewLink)?`<a class="btn small" href="${esc(v.pdf.webViewLink)}" target="_blank" rel="noopener">PDF</a>`:''}${v.sheet&&isHttps(v.sheet.webViewLink)?`<a class="btn small" href="${esc(v.sheet.webViewLink)}" target="_blank" rel="noopener">スプレッドシート</a>`:''}<button class="btn small danger" data-hdel="${esc(v.ver)}">削除</button></div>`).join('')}</div>
+    <div class="actions" style="margin-top:8px">${H.rows.length>1?'<button class="btn small" data-h="old">最新以外をすべて選ぶ</button>':''}<button class="btn small danger" data-h="delsel">選んだものを削除</button><button class="btn small" data-h="reload">読み込み直す</button></div>
+    <p class="hint" id="k-hmsg" style="margin:4px 0 0"></p>`;
+}
+async function loadHist(p){
+  ui.hist={pid:p.id,rows:[],loading:true};paintHist(p);
+  try{
+    const fs=await listFiles(`appProperties has { key='pid' and value='${qEsc(p.id)}' } and trashed=false`,'id,name,mimeType,webViewLink,createdTime,appProperties','createdTime desc');
+    const m=new Map();
+    fs.forEach(f=>{const ver=(f.appProperties&&f.appProperties.ver)||f.id;if(!m.has(ver))m.set(ver,{ver,t:f.createdTime,name:f.name.replace(/\.pdf$/,''),ids:[],pdf:null,sheet:null});const v=m.get(ver);v.ids.push(f.id);if(f.createdTime<v.t)v.t=f.createdTime;if(f.mimeType==='application/pdf')v.pdf=f;else v.sheet=f});
+    ui.hist={pid:p.id,rows:[...m.values()].sort((a,b)=>b.t.localeCompare(a.t))};
+  }catch(e){ui.hist={pid:p.id,rows:[],err:(e&&e.message)||'不明'}}
+  if(proj().id===p.id)paintHist(p);
+}
+function paintHist(p){const b=document.getElementById('k-histbody');if(!b)return;b.innerHTML=histBody(p);bindHist(p)}
+function bindHist(p){
+  const b=document.getElementById('k-histbody');if(!b)return;
+  const msg=t=>{const e=document.getElementById('k-hmsg');if(e)e.textContent=t};
+  const del=vers=>{
+    const H=ui.hist;if(!H)return;const rows=H.rows.filter(v=>vers.includes(v.ver));if(!rows.length){msg('削除するものを選んでください。');return}
+    const latest=H.rows[0]&&vers.includes(H.rows[0].ver);
+    showConfirm(`${rows.length===1?fmtT(rows[0].t)+' に保存したもの':rows.length+'件の保存'}（PDF・スプレッドシート）を削除しますか？ ドライブのゴミ箱に移ります。${latest?'最新の版も含まれています。':''}`,async()=>{
+      msg('削除しています…');let ng=0;
+      for(const v of rows)for(const id of v.ids){try{await trashFile(id)}catch(e){ng++}}
+      // 削除した版が今の保存先なら、リンクを外す
+      const gone=new Set(rows.flatMap(v=>[v.pdf&&v.pdf.webViewLink,v.sheet&&v.sheet.webViewLink].filter(Boolean)));
+      if(gone.has(p.driveUrl)||gone.has(p.sheetUrl)){p.driveUrl='';p.sheetUrl='';save()}
+      await loadHist(p);refreshKeep();msg(ng?ng+'件は削除できませんでした。':'削除しました。');
+    });
+  };
+  b.querySelectorAll('[data-hdel]').forEach(x=>x.onclick=()=>del([x.dataset.hdel]));
+  b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{const a=x.dataset.h;
+    if(a==='connect')connect();
+    else if(a==='reload')loadHist(p);
+    else if(a==='old')b.querySelectorAll('[data-hv]').forEach((c,i)=>{c.checked=i>0});
+    else if(a==='delsel')del([...b.querySelectorAll('[data-hv]:checked')].map(c=>c.dataset.hv));
+  });
 }
 const pv=document.getElementById('pv');
 function pvShell(body,foot){
@@ -727,16 +1072,22 @@ async function doSave(local,b){
   try{
     if(toDrive&&!signedIn()){pvMsg('Googleにログインしてください…');await getToken();paintLogin()}
     // 保存日をPDFに入れるため、保存する日の日付で作り直す
-    p.savedDate=todayISO();const before=p.savedSig;p.savedSig=sig(p);
-    let r;try{r=await ensurePdf(p)}catch(e){p.savedSig=before;throw e}
-    const fname=fileName(p);
+    const at=stamp();
+    const prevDate=p.savedDate;p.savedDate=todayISO();const before=p.savedSig;p.savedSig=sig(p);
+    const undo=()=>{p.savedSig=before;p.savedDate=prevDate};
+    let r;try{r=await ensurePdf(p)}catch(e){undo();throw e}
+    const stem=fileStem(p,at);const fname=stem+'.pdf';let sheetNote='';
     if(toDrive){
+      pvMsg('スプレッドシートを作っています…');
+      let x=null;try{x=await buildXlsx(p)}catch(e){sheetNote='（スプレッドシートは作れませんでした：'+((e&&e.message)||'不明')+'）'}
       pvMsg('Googleドライブに保存しています…');
-      try{const j=await driveSave(ankenOf(p),fname,r.blob);p.driveUrl=isHttps(j.url)?j.url:'';p.folderUrl=isHttps(j.folderUrl)?j.folderUrl:'';p.savedBy=G.email||''}
-      catch(e){p.savedSig=before;throw e}
-    }else{await DL.save({filename:fname,data:r.blob});p.driveUrl='';p.folderUrl=''}
-    p.savedAt=stamp();p.savedFile=fname;save();
-    const done=toDrive?'マイドライブの「'+APP_FOLDER+' ／ '+ankenOf(p)+'」に保存しました。':'この端末に保存しました。';
+      try{const j=await driveSaveVersion(p,stem,r.blob,x);p.driveUrl=isHttps(j.url)?j.url:'';p.folderUrl=isHttps(j.folderUrl)?j.folderUrl:'';p.sheetUrl=isHttps(j.sheetUrl)?j.sheetUrl:'';p.savedBy=G.email||'';if(j.sheetErr)sheetNote='（スプレッドシートは保存できませんでした：'+j.sheetErr+'）'}
+      catch(e){undo();throw e}
+      if(ui.hist&&ui.hist.pid===p.id)ui.hist=null;
+    }else{await DL.save({filename:fname,data:r.blob});p.driveUrl='';p.folderUrl='';p.sheetUrl=''}
+    p.savedAt=at;p.savedFile=fname;save();
+    const done=toDrive?'マイドライブの「'+APP_FOLDER+' ／ '+ankenOf(p)+'」に '+stShort(at)+' の版としてPDF'+(sheetNote?'':'とスプレッドシート')+'を保存しました。'+sheetNote:'この端末に保存しました。';
+    if(toDrive&&ui.histOpen)loadHist(p);
     ui.flash=done;refreshKeep();
     pvShell(`<img src="${r.img}" alt="">`,pvFoot(p));pvMsg('✓ '+done+' 続けてLINEやメールで送れます。');
   }catch(e){if(b)b.disabled=false;pvMsg('保存できませんでした：'+((e&&(e.message||e.code))||'不明なエラー'))}
@@ -754,10 +1105,58 @@ async function send(a,b){
     else if(a==='line'){window.open('https://line.me/R/share?text='+encodeURIComponent(scheduleText(p)),'_blank','noopener');say('LINEを開きました（文面だけです。PDFは付きません）。')}
     else if(a==='copy'){const box=document.getElementById('k-box');copyText(scheduleText(p),box,false);say('文面をコピーしました。LINEやメールに貼り付けてください。')}
     else if(a==='local'){const r=await ensurePdf(p);await DL.save({filename:fileName(p),data:r.blob});say('PDFを端末に保存しました。')}
+    else if(a==='xlsx'){say('エクセルを作っています…');const x=await buildXlsx(p);await DL.save({filename:fileName(p).replace(/\.pdf$/,'')+'.xlsx',data:x});say('エクセルを端末に保存しました。')}
   }catch(e){if(e&&e.name==='AbortError')return;say('うまくいきませんでした：'+((e&&e.message)||'不明'))}
 }
 
 /* ---------- 設定 ---------- */
+function bkBody(){
+  if(!signedIn())return '<p class="hint">Googleドライブに接続すると、バックアップの一覧が出ます。</p>';
+  const B=ui.bk;if(!B)return '<p class="hint">読み込んでいます…</p>';
+  if(B.err)return `<p class="hint" style="color:var(--danger)">読み込めませんでした：${esc(B.err)}</p><button class="btn small" data-b="reload">もう一度読み込む</button>`;
+  if(!B.rows.length)return '<p class="hint">バックアップはまだありません。何か入力すると、数秒後にドライブへ送られます。</p>';
+  return `<div class="hlist">${B.rows.map(f=>`<div class="hrow"><label><input type="checkbox" data-bv="${esc(f.id)}"><span><span class="ht">${esc(f.name.replace(/^工程表データ_/,'').replace(/\.json$/,''))}</span><br><span class="hn">最終更新 ${esc(fmtT(f.modifiedTime))}</span></span></label><button class="btn small" data-brest="${esc(f.id)}">この時点に戻す</button><button class="btn small danger" data-bdel="${esc(f.id)}">削除</button></div>`).join('')}</div>
+    <div class="actions" style="margin-top:8px"><button class="btn small" data-b="old30">30日より前を選ぶ</button><button class="btn small danger" data-b="delsel">選んだものを削除</button><button class="btn small" data-b="reload">読み込み直す</button></div><p class="hint" id="bk-msg" style="margin:4px 0 0"></p>`;
+}
+async function loadBk(){
+  ui.bk=null;paintBk();
+  try{const fs=await listFiles("appProperties has { key='kind' and value='kotei-snap' } and trashed=false",'id,name,modifiedTime,createdTime','modifiedTime desc');ui.bk={rows:fs.sort((a,b)=>b.name.localeCompare(a.name))}}
+  catch(e){ui.bk={rows:[],err:(e&&e.message)||'不明'}}
+  paintBk();
+}
+function paintBk(){const b=document.getElementById('bk-body');if(!b)return;b.innerHTML=bkBody();bindBk()}
+function bindBk(){
+  const b=document.getElementById('bk-body');if(!b)return;
+  const msg=t=>{const e=document.getElementById('bk-msg');if(e)e.textContent=t};
+  const del=ids=>{if(!ids.length){msg('削除するものを選んでください。');return}
+    showConfirm(`バックアップ ${ids.length}件 を削除しますか？ ドライブのゴミ箱に移ります。（今の工程表は消えません）`,async()=>{msg('削除しています…');let ng=0;for(const id of ids){try{await trashFile(id)}catch(e){ng++}}await loadBk();msg(ng?ng+'件は削除できませんでした。':'削除しました。')})};
+  b.querySelectorAll('[data-bdel]').forEach(x=>x.onclick=()=>del([x.dataset.bdel]));
+  b.querySelectorAll('[data-brest]').forEach(x=>x.onclick=()=>{const f=(ui.bk.rows||[]).find(r=>r.id===x.dataset.brest);if(!f)return;
+    showConfirm(`すべての工程表を「${f.name.replace(/\.json$/,'')}」（最終更新 ${fmtT(f.modifiedTime)}）の状態に戻しますか？ ほかの端末も同じ状態になります。戻す前の内容は「戻す前」のバックアップとして残します。`,()=>restoreBk(f,msg),'この時点に戻す',false)});
+  b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{const a=x.dataset.b;
+    if(a==='reload')loadBk();
+    else if(a==='old30'){const lim=Date.now()-30*864e5;b.querySelectorAll('[data-bv]').forEach(c=>{const f=ui.bk.rows.find(r=>r.id===c.dataset.bv);c.checked=!!f&&new Date(f.modifiedTime).getTime()<lim})}
+    else if(a==='delsel')del([...b.querySelectorAll('[data-bv]:checked')].map(c=>c.dataset.bv));
+  });
+}
+async function restoreBk(f,msg){
+  try{
+    msg('戻しています…');
+    const R=await gapi('files/'+f.id+'?alt=media');
+    if(!R||!Array.isArray(R.projects))throw{message:'バックアップの中身を読めませんでした'};
+    const folder=await dataFolder();const d=new Date();
+    await driveUpload({name:'工程表データ_'+todayISO()+'_'+pad(d.getHours())+pad(d.getMinutes())+'_戻す前.json',parents:[folder.id],mimeType:'application/json',appProperties:{app:'kotei',kind:'kotei-snap'},blob:new Blob([JSON.stringify(payload())],{type:'application/json'})});
+    const now=Date.now();const keep=new Set(R.projects.map(p=>p.id));
+    S.projects.forEach(p=>{if(!keep.has(p.id))S.deleted[p.id]=now});
+    R.projects.forEach(p=>{p.updatedAt=now;delete S.deleted[p.id]});
+    S.projects=R.projects;S.company=R.company||S.company;S.lists=R.lists||S.lists;S.metaAt=now;
+    normalize();if(!S.projects.length)newProject(null);
+    if(!S.projects.some(p=>p.id===ui.pid))setPid(S.projects[0].id);
+    rebaseline();persist();SYNC.gen++;lsg('dirty','1');ui.hist=null;
+    await syncNow(false);await loadBk();
+    const m=document.getElementById('bk-msg');if(m)m.textContent='戻しました。工程表タブで確認してください。';
+  }catch(e){msg('戻せませんでした：'+((e&&e.message)||'不明'))}
+}
 function renderSettei(){
   const c=S.company;const L=S.lists;const h=hachu();
   const fld=(k,l,ph)=>`<label class="field"><span>${l}</span><input data-c="${k}" value="${esc(c[k])}" placeholder="${ph||''}"></label>`;
@@ -767,10 +1166,12 @@ function renderSettei(){
       ${h?'<div class="actions" id="imp-box"><button class="btn" id="imp-h">発注書アプリから自社情報と業者を読み込む</button></div>':''}</div>
     ${ta('vendors','施工業者','1行に1社。工程表の施工業者の候補になります。')}
     ${ta('trades','工事内容','1行に1つ。工程表の行の候補です。')}
-    <div class="panel"><h3>Googleドライブ保存</h3><p class="hint" style="margin:0">接続・解除は画面上部の「Googleドライブ」の枠から行います。保存先はログインしたアカウントのマイドライブ「${APP_FOLDER}」フォルダの中の、案件ごとのフォルダです。</p></div>
+    <div class="panel"><h3>Googleドライブ保存</h3><p class="hint" style="margin:0">接続・解除は画面上部の「Googleドライブ」の枠から行います。保存先はログインしたアカウントのマイドライブ「${APP_FOLDER}」フォルダの中の、案件ごとのフォルダです。保存するたびに「日時_工程表_物件名」のPDFとスプレッドシートが残ります。</p></div>
+    <div class="panel" style="grid-column:1/-1"><h3>作成中データのバックアップ（日ごと）</h3><p class="hint" style="margin:0 0 6px">接続中は、入力した内容が自動でドライブの「${APP_FOLDER} ／ ${DATA_FOLDER}」に送られ、同じアカウントのパソコン・スマホで共有されます。あわせて1日ごとにバックアップを残します。前の日の状態に戻したり、古いバックアップを削除したりできます。</p><div id="bk-body">${bkBody()}</div></div>
     <div class="panel"><h3>発注書アプリとのつながり</h3><p class="hint" style="margin:0 0 8px">同じブラウザで発注書アプリを使っていると、その「案件マスタ」から工程表を作れます（発注書アプリのデータは読むだけで、書き換えません）。確定した作業は「発注書アプリへ渡す」でコピーし、発注書アプリの「工程表から取り込む」に貼り付けます。</p><a class="btn" href="${HACHU_URL}" target="_blank" rel="noopener">発注書アプリを開く</a></div>
-    <div class="panel"><h3>データ</h3><p class="hint" style="margin:0 0 8px">サンプルに戻すと、このブラウザに保存した工程表はすべて消えます（ドライブのPDFは消えません）。</p><div class="actions" id="reset-box"><button class="btn danger" id="reset">サンプルに戻す</button></div></div>
+    <div class="panel"><h3>データ</h3><p class="hint" style="margin:0 0 8px">サンプルに戻すと、工程表はすべて消えます。ドライブに接続していると、ほかの端末からも消えます（保存したPDF・スプレッドシートと日ごとのバックアップは残ります）。</p><div class="actions" id="reset-box"><button class="btn danger" id="reset">サンプルに戻す</button></div></div>
   </div>`;
+  bindBk();if(signedIn()&&!(ui.bk&&!ui.bk.err))loadBk();
   view.querySelectorAll('[data-c]').forEach(el=>el.oninput=()=>{c[el.dataset.c]=el.value;save()});
   view.querySelectorAll('[data-l]').forEach(el=>el.oninput=()=>{L[el.dataset.l]=el.value.split('\n').map(s=>s.trim()).filter(Boolean);save()});
   const ih=document.getElementById('imp-h');
