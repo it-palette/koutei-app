@@ -450,12 +450,12 @@ function kRow(p,showName){
 }
 function renderHome(){
   view.innerHTML=`<div class="toolbar">
-    <button class="btn primary big" id="l-new">＋ 新しい工程表（白紙）</button>
+    ${S.projects.length?'<button class="btn primary big" id="l-pick">前の工程表から作る</button>':''}<button class="btn${S.projects.length?'':' primary big'}" id="l-new">＋ 白紙から作る</button>
     <label class="field" style="flex:1 1 260px"><span>さがす</span><input id="l-q" type="search" value="${esc(ui.pq||'')}" placeholder="物件名・住所・受注先・業者・工事内容"></label>
   </div>
   <div class="viewbar"><div class="seg sm" role="group" aria-label="まとめ方"><button data-grp="prop" aria-pressed="${!['vendor','client'].includes(ui.group)}">物件ごと</button><button data-grp="client" aria-pressed="${ui.group==='client'}">受注先ごと</button><button data-grp="vendor" aria-pressed="${ui.group==='vendor'}">業者ごと</button></div>
     <div class="seg sm" role="group" aria-label="状態で絞り込む"><button data-st="" aria-pressed="${!ui.st}">すべて</button><button data-st="wip" aria-pressed="${ui.st==='wip'}">作成中（${S.projects.filter(p=>!p.done).length}）</button><button data-st="done" aria-pressed="${ui.st==='done'}">作成完了（${S.projects.filter(p=>p.done).length}）</button></div>
-    <span class="hint">前に作った工程表の「複製して作る」を押すと、物件名と開始日を変えるだけで新しい工程表ができます。</span></div>
+    <span class="hint">「前の工程表から作る」か、一覧の「複製して作る」で、物件名と開始日を変えるだけで新しい工程表ができます。</span></div>
   <div id="l-body"></div>`;
   const paint=()=>{
     const q=(ui.pq||'').trim().toLowerCase();
@@ -470,7 +470,7 @@ function renderHome(){
     else ps.forEach(p=>{const k=ankenOf(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)});
     const gs=[...groups.entries()].map(([k,a])=>({k,a:a.sort((x,y)=>(y.start||'').localeCompare(x.start||'')||((y.updatedAt||0)-(x.updatedAt||0)))})).sort((x,y)=>lastOf(y.a)-lastOf(x.a)||x.k.localeCompare(y.k));
     document.getElementById('l-body').innerHTML=gs.map(g=>{const a0=g.a[0];return `<section class="lgrp"><div class="grp-h"><b>${ui.group==='vendor'?'🔧 ':ui.group==='client'?'🏢 ':'📁 '}${esc(g.k)}</b><span class="hint">${g.a.length}件${ui.group==='prop'&&a0.address?'・'+esc(a0.address):''}</span></div>
-      <div class="dlist">${g.a.map(p=>kRow(p,ui.group!=='prop'||g.a.some(x=>x.name!==a0.name))).join('')}</div></section>`}).join('')||`<p class="hint">${q?'見つかりませんでした。':'まだ工程表がありません。「＋ 新しい工程表（白紙）」から作ってください。'}</p>`;
+      <div class="dlist">${g.a.map(p=>kRow(p,ui.group!=='prop'||g.a.some(x=>x.name!==a0.name))).join('')}</div></section>`}).join('')||`<p class="hint">${q?'見つかりませんでした。':'まだ工程表がありません。「＋ 白紙から作る」から作ってください。'}</p>`;
     view.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProject(b.dataset.open));
     view.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const p=S.projects.find(x=>x.id===b.dataset.dup);if(p)showDup(p)});
   };
@@ -479,6 +479,21 @@ function renderHome(){
   view.querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{ui.group=b.dataset.grp;render()});
   view.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ui.st=b.dataset.st;render()});
   document.getElementById('l-new').onclick=()=>{newProject(null);openProject(ui.pid)};
+  const lp=document.getElementById('l-pick');if(lp)lp.onclick=showPick;
+}
+/* 前の工程表から作る：最近の工程表から選んで複製へ */
+function showPick(){
+  ui.sel=null;editor.hidden=false;
+  editor.innerHTML=`<h3>どの工程表をもとにしますか<button class="btn" id="e-close">閉じる</button></h3>
+  <input id="pk-q" type="search" placeholder="物件名・受注先・業者でさがす" style="width:100%">
+  <div class="dlist" id="pk-body" style="max-height:55vh;overflow:auto"></div>`;
+  const g=id=>document.getElementById(id);
+  g('e-close').onclick=()=>{editor.hidden=true};
+  const paint=()=>{const q=g('pk-q').value.trim().toLowerCase();
+    const ps=S.projects.filter(p=>!q||[p.name,p.address,p.client,...vendorsOf(p),...tradesOf(p)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,30);
+    g('pk-body').innerHTML=ps.map(p=>`<button class="btn" data-pk="${esc(p.id)}" style="display:block;width:100%;text-align:left;margin:4px 0;white-space:normal"><b>${esc(p.name||'物件名未入力')}</b> ${stChip(p)}<br><span class="hint">${esc(rangeText(p))}${p.client?'・'+esc(p.client):''}${vendorsOf(p).length?'・'+esc(vendorsOf(p).slice(0,3).join('、')):''}</span></button>`).join('')||'<p class="hint">見つかりませんでした。</p>';
+    g('pk-body').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const p=S.projects.find(x=>x.id===b.dataset.pk);if(p)showDup(p)})};
+  g('pk-q').oninput=paint;paint();
 }
 /* 複製して作る：物件名・住所・開始日を変え、日程を開始日に合わせてずらす */
 function showDup(p){
@@ -531,6 +546,7 @@ const keepState=p=>!p.savedSig?'new':p.savedSig===sig(p)?'saved':'changed';
 const paperDate=p=>keepState(p)==='saved'&&p.savedDate?p.savedDate:todayISO();
 // ファイル名は「保存した日時_工程表_物件名」。保存するたびに日時付きで新しく残します
 const stampFile=s=>String(s||'').replace(/-/g,'').replace(' ','-').replace(':','');
+function workStem(p){return ['作成中',docTitle(p),safe(p.name)||'物件名未入力'].join('_')}
 function fileStem(p,at){return [stampFile(at),docTitle(p),safe(p.name)||'物件名未入力'].join('_')}
 function fileName(p){return keepState(p)==='saved'&&p.savedFile?p.savedFile:fileStem(p,stamp())+'.pdf'}
 function copyText(txt,box,label){
@@ -855,6 +871,15 @@ function initTC(){
     error_callback:e=>{const pd=G.pending;G.pending=null;pd&&pd.rej({message:e&&e.type==='popup_closed'?'ログインがキャンセルされました':'ログイン画面を開けませんでした（ポップアップを許可してください）'})}});
   return G.tc;
 }
+// 保存などのボタンを押したとき、接続が切れている（または切れそう）なら押した流れでつなぎ直す
+function wakeDrive(){
+  if(!gReady())return Promise.resolve(false);
+  if(signedIn()&&G.exp-Date.now()>10*60*1000)return Promise.resolve(true);
+  if(G.wake)return G.wake;
+  G.token=null;
+  G.wake=getToken().then(()=>{G.wake=null;paintLogin();if(lsg('dirty')==='1'||!SYNC.lastPull)syncNow(false);return true},e=>{G.wake=null;G.wakeErr=(e&&e.message)||'';return false});
+  return G.wake;
+}
 function getToken(){
   if(signedIn())return Promise.resolve(G.token);
   return new Promise((res,rej)=>{try{const tc=initTC();G.pending={res,rej};tc.requestAccessToken(G.email?{prompt:'',login_hint:G.email}:{prompt:'select_account'})}catch(e){rej(e)}});
@@ -872,7 +897,7 @@ function paintLogin(){
     document.getElementById('g-out').onclick=e=>{const b=e.currentTarget;if(b.dataset.armed){signOut()}else{b.dataset.armed='1';b.textContent='もう一度で解除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='接続を解除'}},3000)}};
     return;
   }
-  el.innerHTML=`<div class="card drive"><b>Googleドライブ</b><p class="hint">${wasOn()?`前回は ${esc(G.email||'Googleアカウント')} のドライブに保存していました。開いたとき（と約1時間ごと）に下のボタンで接続してください。接続すると、ほかの端末で作った内容も読み込みます。`:`接続すると、工程表のPDFとスプレッドシートがGoogleドライブの「${esc(APP_FOLDER)}」フォルダに工程表ごとのフォルダで保存されます。作成中の内容も自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。`}</p>${wasOn()&&lsg('dirty')==='1'?'<p class="note warn" style="margin:0">この端末で変えた内容が、まだドライブに送られていません。接続すると送ります。</p>':''}<button class="btn primary drivebtn" id="g-in">${wasOn()?'Googleドライブに接続する':'Googleでログインして接続'}</button><p class="hint" id="g-err" style="color:var(--danger);margin:0"></p></div>`;
+  el.innerHTML=`<div class="card drive"><b>Googleドライブ</b><p class="hint">${wasOn()?`前回は ${esc(G.email||'Googleアカウント')} のドライブに保存していました。保存を押したときは自動でつなぎ直します。ほかの端末で作った内容を先に読み込みたいときは、下のボタンで接続してください。`:`接続すると、工程表のPDFとスプレッドシートがGoogleドライブの「${esc(APP_FOLDER)}」フォルダに工程表ごとのフォルダで保存されます。作成中の内容も自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。`}</p>${wasOn()&&lsg('dirty')==='1'?'<p class="note warn" style="margin:0">この端末で変えた内容が、まだドライブに送られていません。接続すると送ります。</p>':''}<button class="btn primary drivebtn" id="g-in">${wasOn()?'Googleドライブに接続する':'Googleでログインして接続'}</button><p class="hint" id="g-err" style="color:var(--danger);margin:0"></p></div>`;
   document.getElementById('g-in').onclick=connect;
 }
 async function gapi(path,opt){
@@ -927,12 +952,16 @@ async function ensureFolder(p){
 // フォルダがすでにあるときだけ名前を合わせる（未接続なら次の同期で合わせる）
 async function renameFolder(p){if(!p.folderId||!signedIn()||p.folderName===folderNameOf(p))return;try{await ensureFolder(p);save()}catch(e){}}
 /* 保存（版）：案件フォルダに「日時_工程表_物件名.pdf」と同じ名前のスプレッドシートを並べて残す。上書きしません */
-async function driveSaveVersion(p,stem,pdf,xlsx){
+/* 作成中の保存は「作成中_…」の1組だけをフォルダに置き、保存のたびに入れ替える（前のものはゴミ箱へ）。
+   作成完了のときだけ日時付きで残し、作成中の1組は片付ける */
+async function driveSaveVersion(p,stem,pdf,xlsx,final){
   const folder=await ensureFolder(p);
-  const ap={app:'kotei',pid:p.id,ver:String(Date.now())};
+  const ap=final?{app:'kotei',pid:p.id,ver:String(Date.now()),kind:'kotei-final'}:{app:'kotei',wpid:p.id,kind:'kotei-work'};
+  let old=[];try{old=await listFiles(`appProperties has { key='wpid' and value='${qEsc(p.id)}' } and trashed=false`,'id')}catch(e){}
   const f=await driveUpload({name:stem+'.pdf',parents:[folder.id],mimeType:'application/pdf',appProperties:ap,blob:pdf});
   let sh=null,sheetErr='';
   if(xlsx){try{sh=await driveUpload({name:stem,parents:[folder.id],mimeType:'application/vnd.google-apps.spreadsheet',appProperties:ap,blob:xlsx})}catch(e){sheetErr=(e&&e.message)||'不明'}}
+  for(const o of old){if(o.id!==f.id&&(!sh||o.id!==sh.id)){try{await trashFile(o.id)}catch(e){}}}
   return{url:f.webViewLink,folderUrl:folder.webViewLink,sheetUrl:sh&&sh.webViewLink,sheetErr};
 }
 
@@ -1141,22 +1170,23 @@ function refreshKeep(){
   const li=(n,l,c)=>`<li class="${c}">${n} ${l}</li>`;
   const links=saved?`${isHttps(p.driveUrl)?`<a class="btn" href="${esc(p.driveUrl)}" target="_blank" rel="noopener">ドライブのPDFを開く</a>`:''}${isHttps(p.sheetUrl)?`<a class="btn" href="${esc(p.sheetUrl)}" target="_blank" rel="noopener">スプレッドシートを開く</a>`:''}${isHttps(p.folderUrl)?`<a class="btn" href="${esc(p.folderUrl)}" target="_blank" rel="noopener">フォルダを開く</a>`:''}`:'';
   box.innerHTML=`<h3>確認・保存・送信 <span class="status ${saved?'done':st==='changed'?'warn':''}">${saved?'保存済み（'+esc(stShort(p.savedAt))+'）':st==='changed'?'保存後に変更あり':'まだ保存していません'}</span> ${stChip(p)}</h3>
-    <div class="donebox">${p.done?`<span>${esc(stShort(p.doneAt))} に作成完了にしました。</span><button class="btn" id="k-undone">作成中に戻す</button>`:saved?`<span>内容が決まったら作成完了にしてください。フォルダ名が「【作成完了】」と完了日に変わります。</span><button class="btn primary" id="k-done">作成完了にする</button>`:`<span class="hint">保存すると「作成完了にする」を押せます。</span>`}</div>
-    <ol class="fsteps">${li('①','入力',saved?'ok':'cur')}${li('②','PDFで確認',saved?'ok':'')}${li('③',gReady()?'ドライブに保存':'保存',saved?'ok':'')}${li('④','LINE・メールで送る',saved?'cur':'')}</ol>
-    <div class="fname">保存先：${esc(APP_FOLDER)} ／ ${esc(folderNameOf(p))} ／ ${esc(saved&&p.savedFile?p.savedFile.replace(/\.pdf$/,''):fileStem(p,'YYYY-MM-DD hh:mm').replace('YYYYMMDD-hhmm','保存した日時'))}（PDF${gReady()?'とスプレッドシート':''}）</div>
+    <div class="donebox">${p.done?`<span>${esc(stShort(p.doneAt))} に作成完了にしました。</span><button class="btn" id="k-undone">作成中に戻す</button>`:saved?`<span>作成中として保存しています。内容が決まったら作成完了にしてください。フォルダ名が「【作成完了】」と完了日に変わり、日時付きで残ります。</span><button class="btn primary" id="k-done">作成完了にする</button>`:`<span class="hint">「PDFで確認する」から「${gReady()?'ドライブに保存して作成完了':'保存して作成完了'}」を押すと、保存と作成完了が1回で済みます。</span>`}</div>
+    <ol class="fsteps">${li('①','入力',saved?'ok':'cur')}${li('②','PDFで確認',saved?'ok':'')}${li('③',gReady()?'ドライブに保存・作成完了':'保存・作成完了',saved?'ok':'')}${li('④','LINE・メールで送る',saved?'cur':'')}</ol>
+    <div class="fname">保存先：${esc(APP_FOLDER)} ／ ${esc(folderNameOf(p))} ／ ${esc(saved&&p.savedFile?p.savedFile.replace(/\.pdf$/,''):gReady()?workStem(p)+'（作成完了で「'+fileStem(p,'YYYY-MM-DD hh:mm').replace('YYYYMMDD-hhmm','完了日時')+'」）':fileStem(p,'YYYY-MM-DD hh:mm').replace('YYYYMMDD-hhmm','保存した日時'))}（PDF${gReady()?'とスプレッドシート':''}）</div>
     ${st==='changed'?`<div class="note warn">${esc(stShort(p.savedAt))} に保存したあと内容が変わりました。もう一度「PDFで確認する」から保存してから送ってください。</div>`:''}
     ${saved?`<div class="actions">${sendButtons()}</div><div class="actions">${links}<button class="btn" data-flow="preview">PDFを見る</button></div>`:`<div class="actions"><button class="btn primary big" data-flow="preview">PDFで確認する</button></div>`}
-    <p class="hint" id="k-msg" style="margin:0">${ui.flash?esc(ui.flash):saved?'保存済みです。LINEやメールで送ってください。':'確認画面でPDFを見てから保存します。保存するたびに日時付きで新しく残るので、前の版も消えません。'}</p>
+    <p class="hint" id="k-msg" style="margin:0">${ui.flash?esc(ui.flash):saved?'保存済みです。LINEやメールで送ってください。':(gReady()?'作成中の保存は同じファイルに上書きします。作成完了にしたときだけ、日時付きの版として残ります。':'確認画面でPDFを見てから保存します。')}</p>
     <textarea class="copybox" id="k-box" hidden readonly></textarea>
-    ${gReady()?`<details class="hist" id="k-hist" ${ui.histOpen?'open':''}><summary>保存した履歴（いつ保存したか・古いものの削除）</summary><div id="k-histbody">${histBody(p)}</div></details>`:''}`;
+    ${gReady()?`<details class="hist" id="k-hist" ${ui.histOpen?'open':''}><summary>作成完了した版（いつ完了したか・古いものの削除）</summary><div id="k-histbody">${histBody(p)}</div></details>`:''}`;
   ui.flash='';
   const kd=document.getElementById('k-done'),ku=document.getElementById('k-undone');
-  if(kd)kd.onclick=()=>{p.done=true;p.doneAt=stamp();save();renameFolder(p);refreshKeep();renderTitleBar()};
+  if(kd)kd.onclick=()=>{wakeDrive();openPreview().then(()=>{if(!pv.hidden)finish(null)})};
   if(ku)ku.onclick=()=>{p.done=false;p.doneAt='';save();renameFolder(p);refreshKeep();renderTitleBar()};
   const hd=document.getElementById('k-hist');
   if(hd){hd.ontoggle=()=>{ui.histOpen=hd.open;if(hd.open&&signedIn()&&!(ui.hist&&ui.hist.pid===p.id))loadHist(p)};bindHist(p);if(hd.open&&signedIn()&&!(ui.hist&&ui.hist.pid===p.id))loadHist(p)}
   const mb=document.getElementById('mbar');
-  if(mb)mb.innerHTML=saved?'<button class="btn primary big" data-send="share">LINE・メールで送る</button>':'<button class="btn primary big" data-flow="preview">PDFで確認する</button>';
+  if(mb)mb.innerHTML=saved&&!p.done?'<button class="btn primary big" id="mb-done">作成完了にする</button>':saved?'<button class="btn primary big" data-send="share">LINE・メールで送る</button>':'<button class="btn primary big" data-flow="preview">PDFで確認する</button>';
+  const md=document.getElementById('mb-done');if(md)md.onclick=()=>kd&&kd.onclick();
   document.querySelectorAll('#keep [data-flow], #mbar [data-flow]').forEach(b=>b.onclick=openPreview);
   document.querySelectorAll('#keep [data-send], #mbar [data-send]').forEach(b=>b.onclick=()=>send(b.dataset.send,b));
 }
@@ -1167,7 +1197,7 @@ function histBody(p){
   const H=ui.hist;
   if(!H||H.pid!==p.id)return '<p class="hint">読み込んでいます…</p>';
   if(H.err)return `<p class="hint" style="color:var(--danger)">読み込めませんでした：${esc(H.err)}</p><button class="btn" data-h="reload">もう一度読み込む</button>`;
-  if(!H.rows.length)return '<p class="hint">ドライブに保存した版はまだありません。（この機能より前に保存したPDFは、工程表アプリの中の前のフォルダを開いて確認・削除してください）</p>';
+  if(!H.rows.length)return '<p class="hint">作成完了にした版はまだありません。作成中の保存は、フォルダに最新の1組だけを置いています。（この機能より前に保存したPDFは、工程表アプリの中の前のフォルダを開いて確認・削除してください）</p>';
   const thisYear=new Date().getFullYear()+'年';
   return `<p class="hint" style="margin:4px 0">新しい順です。削除するとドライブのゴミ箱に移ります（30日間はゴミ箱から元に戻せます）。</p>
     <div class="hlist">${H.rows.map((v,i)=>`<div class="hrow"><label><input type="checkbox" data-hv="${esc(v.ver)}"><span><span class="ht">${fmtY(v.t)===thisYear?'':esc(fmtY(v.t))}${esc(fmtT(v.t))}</span> ${i===0?'<span class="tag">最新</span>':''}<br><span class="hn">${esc(v.name)}</span></span></label>
@@ -1220,44 +1250,62 @@ function pvShell(body,foot){
 }
 function closePv(){pv.hidden=true;pv.innerHTML='';document.body.style.overflow=''}
 const pvMsg=t=>{const e=document.getElementById('pv-msg');if(e)e.textContent=t};
-const pvFoot=p=>keepState(p)==='saved'?sendButtons():`<button class="btn" data-pv="close">戻って直す</button>${gReady()?'<button class="btn" data-pv="local">この端末に保存</button>':''}<button class="btn primary big" data-pv="save">${gReady()?'この内容でGoogleドライブに保存':'この内容で保存（パソコン）'}</button>`;
+const pvFoot=p=>keepState(p)==='saved'?(p.done?'':'<button class="btn" data-pv="finish">作成完了にする</button>')+sendButtons():`<button class="btn" data-pv="close">戻って直す</button>${gReady()?'<button class="btn" data-pv="local">この端末に保存</button>':''}<button class="btn" data-pv="save">保存だけ（作成中のまま）</button><button class="btn primary big" data-pv="finish">${gReady()?'ドライブに保存して作成完了':'保存して作成完了'}</button>`;
 async function openPreview(){
-  const p=proj();
+  const p=proj();if(gReady()&&wasOn())wakeDrive();
   pvShell('<p class="pv-wait">PDFを作っています…</p>','<button class="btn" data-pv="close">閉じる</button>');
-  try{const r=await ensurePdf(p);pvShell(`<img src="${r.img}" alt="${esc(docTitle(p))}のPDF">`,pvFoot(p));pvMsg(keepState(p)==='saved'?'保存済みです。この内容を送ります。':'画像を押すと拡大できます。内容がよければ保存してください。')}
+  try{const r=await ensurePdf(p);pvShell(`<img src="${r.img}" alt="${esc(docTitle(p))}のPDF">`,pvFoot(p));pvMsg(keepState(p)==='saved'?'保存済みです。この内容を送ります。':'画像を押すと拡大できます。内容が決まっていれば「'+(gReady()?'ドライブに保存して作成完了':'保存して作成完了')+'」、まだ直すなら「保存だけ」を押してください。')}
   catch(e){pvShell('<p class="pv-wait">PDFを作れませんでした：'+esc((e&&e.message)||'不明')+'</p>','<button class="btn" data-pv="close">閉じる</button>')}
 }
 function pvAct(a,b){
   if(a==='close')closePv();
   else if(a==='save')doSave(false,b);
+  else if(a==='finish')finish(b);
+  else if(a==='karifinish')doSave(false,b,true);
+  else if(a==='fixfinish'){const p=proj();const wk=wakeDrive();p.rooms.forEach(r=>r.rows.forEach(w=>w.tasks.forEach(t=>{if(t.status==='仮')t.status='確定'})));save();render();pvMsg('PDFを作り直しています…');wk.then(()=>doSave(false,b,true))}
+  else if(a==='back')openPreview();
   else if(a==='local')doSave(true,b);
   else if(a==='zoom'){const bd=document.getElementById('pv-body');if(!bd)return;bd.classList.toggle('zoom');const zb=pv.querySelector('[data-pv="zoom"]');if(zb)zb.textContent=bd.classList.contains('zoom')?'縮小':'拡大'}
 }
-async function doSave(local,b){
+async function doSave(local,b,final){
   const p=proj();const toDrive=gReady()&&!local;
+  const wk=toDrive?wakeDrive():null; // ボタンを押した流れのうちにつなぎ直す
   if(b)b.disabled=true;
+  const wasDone=p.done,wasDoneAt=p.doneAt;
   try{
-    if(toDrive&&!signedIn()){pvMsg('Googleにログインしてください…');await getToken();paintLogin()}
+    if(toDrive&&!signedIn()){pvMsg('Googleドライブにつないでいます…');if(!(await wk)||!signedIn())throw{message:G.wakeErr||'Googleにログインできませんでした'}}
+    if(final){p.done=true;p.doneAt=stamp()}
     // 保存日をPDFに入れるため、保存する日の日付で作り直す
     const at=stamp();
     const prevDate=p.savedDate;p.savedDate=todayISO();const before=p.savedSig;p.savedSig=sig(p);
-    const undo=()=>{p.savedSig=before;p.savedDate=prevDate};
+    const undo=()=>{p.savedSig=before;p.savedDate=prevDate;p.done=wasDone;p.doneAt=wasDoneAt};
     let r;try{r=await ensurePdf(p)}catch(e){undo();throw e}
-    const stem=fileStem(p,at);const fname=stem+'.pdf';let sheetNote='';
+    const stem=toDrive&&!final?workStem(p):fileStem(p,at);const fname=stem+'.pdf';let sheetNote='';
     if(toDrive){
       pvMsg('スプレッドシートを作っています…');
       let x=null;try{x=await buildXlsx(p)}catch(e){sheetNote='（スプレッドシートは作れませんでした：'+((e&&e.message)||'不明')+'）'}
       pvMsg('Googleドライブに保存しています…');
-      try{const j=await driveSaveVersion(p,stem,r.blob,x);p.driveUrl=isHttps(j.url)?j.url:'';p.folderUrl=isHttps(j.folderUrl)?j.folderUrl:'';p.sheetUrl=isHttps(j.sheetUrl)?j.sheetUrl:'';p.savedBy=G.email||'';if(j.sheetErr)sheetNote='（スプレッドシートは保存できませんでした：'+j.sheetErr+'）'}
+      try{const j=await driveSaveVersion(p,stem,r.blob,x,final);p.driveUrl=isHttps(j.url)?j.url:'';p.folderUrl=isHttps(j.folderUrl)?j.folderUrl:'';p.sheetUrl=isHttps(j.sheetUrl)?j.sheetUrl:'';p.savedBy=G.email||'';if(j.sheetErr)sheetNote='（スプレッドシートは保存できませんでした：'+j.sheetErr+'）'}
       catch(e){undo();throw e}
       if(ui.hist&&ui.hist.pid===p.id)ui.hist=null;
     }else{await DL.save({filename:fname,data:r.blob});p.driveUrl='';p.folderUrl='';p.sheetUrl=''}
     p.savedAt=at;p.savedFile=fname;save();
-    const done=toDrive?'マイドライブの「'+APP_FOLDER+' ／ '+folderNameOf(p)+'」に '+stShort(at)+' の版としてPDF'+(sheetNote?'':'とスプレッドシート')+'を保存しました。'+sheetNote:'この端末に保存しました。';
+    const what='PDF'+(sheetNote?'':'とスプレッドシート');
+    const done=(final?'作成完了にしました。':'')+(toDrive?'マイドライブの「'+APP_FOLDER+' ／ '+folderNameOf(p)+'」に'+(final?' '+stShort(at)+' の版として'+what+'を残しました。':what+'を保存しました（作成中は同じものを上書きします）。')+sheetNote:'この端末に保存しました。');
     if(toDrive&&ui.histOpen)loadHist(p);
     ui.flash=done;refreshKeep();
     pvShell(`<img src="${r.img}" alt="">`,pvFoot(p));pvMsg('✓ '+done+' 続けてLINEやメールで送れます。');
-  }catch(e){if(b)b.disabled=false;pvMsg('保存できませんでした：'+((e&&(e.message||e.code))||'不明なエラー'))}
+  }catch(e){p.done=wasDone;p.doneAt=wasDoneAt;if(b)b.disabled=false;pvMsg('保存できませんでした：'+((e&&(e.message||e.code))||'不明なエラー'))}
+}
+const kariCount=p=>p.rooms.reduce((s,r)=>s+r.rows.reduce((s2,w)=>s2+w.tasks.filter(t=>t.status==='仮').length,0),0);
+// 作成完了：仮が残っていたら、まとめて確定にするかを1回だけ聞いてから保存する
+function finish(b){
+  const p=proj();const n=kariCount(p);
+  if(!n){doSave(false,b,true);return}
+  const ft=pv.querySelector('.pv-foot');if(!ft)return;
+  ft.innerHTML=`<button class="btn" data-pv="back">やめる</button><button class="btn" data-pv="karifinish">仮のまま作成完了</button><button class="btn primary big" data-pv="fixfinish">仮${n}件を確定にして作成完了</button>`;
+  ft.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>pvAct(x.dataset.pv,x));
+  pvMsg(`「仮」の作業が${n}件残っています。確定にすると、タイトルの（仮）が外れます。`);
 }
 async function send(a,b){
   const p=proj();
