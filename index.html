@@ -168,7 +168,37 @@ table.grid tbody td{height:var(--rh)}
 .tag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .syncline{font-size:12px;color:var(--muted)}
 .syncline.err{color:var(--danger)}
-.newbox{margin-bottom:12px}
+.newbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.newbox .nb-t{width:100%;font-weight:700}
+.newbox .btn.w{background:var(--surface);border-color:var(--accent);color:var(--accent);font-weight:700}
+.backbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.bb-t{display:flex;flex-direction:column;line-height:1.35;min-width:0;flex:1 1 200px}
+.bb-t small{color:var(--muted);font-size:12px}
+.bb-big{font-size:17px}
+nav.tabs.sub{margin-bottom:12px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.pcard{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;width:100%;line-height:1.4}
+.pcard:hover{border-color:var(--accent)}
+.pcard b{font-size:16px}
+.pcard small{color:var(--muted);font-size:12px}
+.pcard.nolink{border-style:dashed}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.listhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 6px}
+.listhead h3{margin:0;font-size:15px}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;cursor:pointer;width:100%;line-height:1.4}
+.drow:hover{border-color:var(--accent)}
+.drow .status{align-self:start;white-space:nowrap}
+.drow .dr-s,.drow .dr-c{grid-column:1/3;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .dr-c{color:var(--fg)}
+.mapbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.mapframe{border-radius:6px;overflow:hidden;background:var(--bg);min-height:60px}
+.mapframe iframe{display:block;width:100%;height:240px;border:0}
+.form .g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+@media (max-width:520px){.form .g3{grid-template-columns:1fr 1fr}}
+.infotbl{border-collapse:collapse;width:100%}
+.infotbl th,.infotbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.infotbl th{width:9em;color:var(--muted);font-weight:500;white-space:nowrap}
 
 /* 編集パネル */
 .editor{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px var(--shadow);padding:14px;z-index:20;display:flex;flex-direction:column;gap:10px}
@@ -256,7 +286,7 @@ table.pg .mh{text-align:left;padding-left:5px;font-weight:700;white-space:nowrap
 <div class="wrap">
   <header class="top">
     <h1>工程表アプリ</h1>
-    <span class="sample">最初に表示されるのはサンプルデータです。Googleドライブに接続すると、作成中の内容もドライブに自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。</span>
+    <span class="sample">最初はサンプルの物件が入っています。発注書アプリで登録した物件もここに出ます。Googleドライブに接続すると、入力した内容がドライブにも保管され、同じアカウントのパソコン・スマホで共有されます。</span>
   </header>
   <div id="login"></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -272,7 +302,7 @@ const APP='kotei';
 const KEY='genba-'+APP+'-v1';
 const HACHU_KEY='genba-hachu-v1';                       // 発注書アプリ（同じ it-palette.github.io）のデータ。読むだけで書き換えません
 const HACHU_URL='https://it-palette.github.io/hachu-app/';
-const TABS=[['kotei','工程表'],['settei','設定']];
+const TABS=[['bukken','物件'],['settei','設定']];
 document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}">${l}</button>`).join('');
 const WD=['日','月','火','水','木','金','土'];
 const pad=n=>String(n).padStart(2,'0');
@@ -295,7 +325,42 @@ const DEFAULT_TRADES=['仮設工事','足場工事','解体工事','設備工事
 
 /* ---------- 発注書アプリのデータ（同じブラウザなら案件マスタ・自社情報を読み込めます） ---------- */
 function hachu(){try{return JSON.parse(localStorage.getItem(HACHU_KEY)||'null')}catch(e){return null}}
-function hachuMasters(){const h=hachu();return h&&Array.isArray(h.master)?h.master:[]}
+// 発注書アプリの物件：同じブラウザの発注書アプリのデータと、ドライブの「発注書データ（最新）.json」（接続中）を合わせて使う。読むだけで書き換えません
+let HP={master:[],deleted:{},at:''};
+try{const c=JSON.parse(localStorage.getItem('genba-kotei-v1:hachu')||'null');if(c&&Array.isArray(c.master))HP=Object.assign(HP,c)}catch(e){}
+const hSample=m=>!m.updatedAt&&(m.sample||(m.no==='2026-001'&&m.customer==='（例）〇〇不動産'));
+function hachuMasters(){
+  const h=hachu();const map=new Map();
+  const add=m=>{if(!m||!m.id)return;const o=map.get(m.id);if(!o||(m.updatedAt||0)>(o.updatedAt||0))map.set(m.id,m)};
+  (h&&Array.isArray(h.master)?h.master:[]).forEach(add);HP.master.forEach(add);
+  const del=Object.assign({},(h&&h.deleted)||{},HP.deleted||{});
+  return [...map.values()].filter(m=>!hSample(m)&&!(del['master:'+m.id]&&del['master:'+m.id]>=(m.updatedAt||0)));
+}
+const NONE='__none__';
+function propLabel(m){return [m.bukken,m.room&&m.room+'号室'].filter(Boolean).join(' ')||'（物件名未入力）'}
+// 物件の一覧。key は h:発注書アプリの物件 / k:この工程表アプリで登録した物件
+function allProps(){return [...hachuMasters().map(m=>Object.assign({},m,{src:'h',key:'h:'+m.id})),...S.props.map(m=>Object.assign({},m,{src:'k',key:'k:'+m.id}))]}
+function propByKey(k){if(!k||k===NONE)return null;const [s,id]=[k.slice(0,1),k.slice(2)];if(s==='h'){const m=hachuMasters().find(x=>x.id===id);return m?Object.assign({},m,{src:'h',key:k}):null}const m=S.props.find(x=>x.id===id);return m?Object.assign({},m,{src:'k',key:k}):null}
+const rawKey=p=>p.masterId?'h:'+p.masterId:p.propId?'k:'+p.propId:NONE;
+const keyOf=p=>{const k=rawKey(p);return k!==NONE&&propByKey(k)?k:NONE};
+const projectsOf=k=>S.projects.filter(p=>keyOf(p)===k);
+const COORD=/^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,，、\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+function coordOf(pos){
+  pos=String(pos||'').trim();if(!pos)return'';
+  const m=pos.match(COORD);if(m)return m[1]+','+m[2];
+  const u=pos.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||pos.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/i)||pos.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  return u?u[1]+','+u[2]:'';
+}
+function mapUrlOf(o){
+  const pos=String(o.mapPos||'').trim();const co=coordOf(pos);
+  if(co)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(co);
+  if(/^https:\/\//.test(pos))return pos;
+  const a=String(o.address||'').trim();
+  return a?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a):'';
+}
+function mapEmbedOf(o){const q=coordOf(o.mapPos)||String(o.address||'').trim();return q?'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=17&output=embed':''}
+// 以前の版の工程表を物件につなぐ。同じ物件名・住所なら同じ物件になるよう、名前から決まるIDを使う（どの端末で行っても同じ結果）
+function hid(s){let h=5381;for(const c of String(s))h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'm'+h.toString(36)}
 function masterFolder(m){return [m.no,[m.bukken,m.room&&m.room+'号室'].filter(Boolean).join(' ')].filter(Boolean).join('_')}
 
 function seed(){
@@ -311,8 +376,9 @@ function seed(){
       vendors:hv.length?hv.slice():['サンプル設備','サンプル電気','サンプル工務店','サンプル内装','サンプル塗装','サンプルクリーン'],
       trades:DEFAULT_TRADES.slice()
     },
+    props:[{id:'msample',sample:true,bukken:'サンプル荘',room:'',address:'名古屋市〇〇区〇〇町1丁目2-3',mapPos:'',no:'',customer:'',memo:''}],
     projects:[{
-      id:uid(),sample:true,name:'サンプル荘（101）（201）',address:'名古屋市〇〇区〇〇町1丁目2-3',anken:'',masterId:'',start,weeks:5,
+      id:uid(),sample:true,propId:'msample',name:'サンプル荘（101）（201）',address:'名古屋市〇〇区〇〇町1丁目2-3',anken:'',masterId:'',start,weeks:5,
       notes:'※工事は進捗状況により随時変更となります。',
       cautions:'敷地内禁煙\n工事時間 8:30〜17:30\n日曜日・祝日は工事禁止',
       rooms:[
@@ -333,8 +399,9 @@ function seed(){
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||!Array.isArray(S.projects)||!S.projects.length)S=seed();
+if(!S||!Array.isArray(S.projects))S=seed();
 function normalize(){
+  if(!Array.isArray(S.props))S.props=[];
   if(!S.company)S.company={name:'',address:'',tel:'',fax:'',tantou:'',mobile:''};
   if(!S.lists)S.lists={vendors:[],trades:DEFAULT_TRADES.slice()};
   if(!Array.isArray(S.lists.vendors))S.lists.vendors=[];
@@ -344,7 +411,13 @@ function normalize(){
   if(!Array.isArray(S.projects))S.projects=[];
   S.projects.forEach(p=>{if(p.anken==null)p.anken='';if(!p.rooms)p.rooms=[];
     // 前の版で入ったサンプル（触っていないもの）は、ほかの端末のデータを読み込むときに外す
-    if(p.name==='サンプル荘（101）（201）'&&!p.savedSig&&!p.updatedAt)p.sample=true});
+    if(p.name==='サンプル荘（101）（201）'&&!p.savedSig&&!p.updatedAt)p.sample=true;
+    // 物件につながっていない工程表は、物件名・住所から物件を作ってつなぐ
+    if(!p.masterId&&!p.propId){
+      const nm=String(p.name||'').trim(),ad=String(p.address||'').trim();
+      if(p.sample){if(!S.props.some(x=>x.id==='msample'))S.props.push({id:'msample',sample:true,bukken:'サンプル荘',room:'',address:ad,mapPos:'',no:'',customer:'',memo:''});p.propId='msample'}
+      else if(nm||ad){const id=hid(nm+'|'+ad);if(!S.props.some(x=>x.id===id))S.props.push({id,bukken:nm||'（物件名未入力）',room:'',address:ad,mapPos:'',no:'',customer:'',memo:'以前に作った工程表から自動で登録しました。'});p.propId=id}
+    }});
   // 削除の記録は90日で消す
   const old=Date.now()-90*864e5;Object.keys(S.deleted).forEach(k=>{if(S.deleted[k]<old)delete S.deleted[k]});
 }
@@ -353,11 +426,13 @@ normalize();
 const BASE={};
 const pj=p=>JSON.stringify(p,(k,v)=>k==='updatedAt'?undefined:v);
 const metaJ=()=>JSON.stringify([S.company,S.lists]);
-function rebaseline(){Object.keys(BASE).forEach(k=>delete BASE[k]);S.projects.forEach(p=>{BASE['p:'+p.id]=pj(p)});BASE.meta=metaJ()}
+// 削除の記録のキー：工程表はID、物件は「props:ID」
+const COLS=[['projects','p:',''],['props','k:','props:']];
+function rebaseline(){Object.keys(BASE).forEach(k=>delete BASE[k]);COLS.forEach(([c,b])=>S[c].forEach(o=>{BASE[b+o.id]=pj(o)}));BASE.meta=metaJ()}
 function stampChanges(){
   const now=Date.now();let any=false;const ids=new Set();
-  S.projects.forEach(p=>{ids.add('p:'+p.id);const j=pj(p);if(BASE['p:'+p.id]!==j){p.updatedAt=now;BASE['p:'+p.id]=j;any=true}});
-  Object.keys(BASE).forEach(k=>{if(k.startsWith('p:')&&!ids.has(k)){S.deleted[k.slice(2)]=now;delete BASE[k];any=true}});
+  COLS.forEach(([c,b])=>S[c].forEach(o=>{ids.add(b+o.id);const j=pj(o);if(BASE[b+o.id]!==j){o.updatedAt=now;BASE[b+o.id]=j;any=true}}));
+  Object.keys(BASE).forEach(k=>{const col=COLS.find(x=>k.startsWith(x[1]));if(col&&!ids.has(k)){S.deleted[col[2]+k.slice(2)]=now;delete BASE[k];any=true}});
   const m=metaJ();if(BASE.meta!==m){S.metaAt=now;BASE.meta=m;any=true}
   return any;
 }
@@ -367,22 +442,137 @@ const save=()=>{const ch=stampChanges();persist();if(ch&&typeof markDirty==='fun
 
 const mqPhone=window.matchMedia?matchMedia('(max-width:600px)'):{matches:false};
 const isPhone=()=>!!mqPhone.matches;
-const ui={tab:'kotei',pid:null,sel:null,flash:'',mode:'grid',size:'',hist:null,histOpen:false,scrolled:''};
+const ui={tab:'bukken',pid:null,mid:null,psub:'kotei',doc:false,pq:'',sel:null,flash:'',mode:'grid',size:'',hist:null,histOpen:false,scrolled:''};
 try{ui.mode=localStorage.getItem(KEY+':mode')==='list'?'list':'grid';ui.size=localStorage.getItem(KEY+':size')||''}catch(e){}
 const gsize=()=>ui.size||(isPhone()?'L':'M');
-try{const t=localStorage.getItem(KEY+':tab');if(t&&TABS.some(x=>x[0]===t))ui.tab=t;const p=localStorage.getItem(KEY+':pid');if(p&&S.projects.some(x=>x.id===p))ui.pid=p}catch(e){}
-if(!ui.pid)ui.pid=S.projects[0].id;
+const NAVK=KEY+':nav2';
+try{const n=JSON.parse(localStorage.getItem(NAVK)||'null');if(n)['tab','mid','psub','doc','pid'].forEach(k=>{if(n[k]!==undefined)ui[k]=n[k]})}catch(e){}
+if(!TABS.some(x=>x[0]===ui.tab))ui.tab='bukken';
+function saveNav(){try{localStorage.setItem(NAVK,JSON.stringify({tab:ui.tab,mid:ui.mid,psub:ui.psub,doc:ui.doc,pid:ui.pid}))}catch(e){}}
 const proj=()=>S.projects.find(p=>p.id===ui.pid)||S.projects[0];
-const setPid=id=>{ui.pid=id;try{localStorage.setItem(KEY+':pid',id)}catch(e){}};
+const setPid=id=>{ui.pid=id;saveNav()};
+const inDoc=()=>ui.tab==='bukken'&&ui.doc&&S.projects.some(p=>p.id===ui.pid);
 const view=document.getElementById('view');
 const editor=document.getElementById('editor');
 
-function setTab(t){ui.tab=t;try{localStorage.setItem(KEY+':tab',t)}catch(e){}if(t!=='kotei'){ui.sel=null;editor.hidden=true}render()}
+function setTab(t){if(t===ui.tab&&t==='bukken'){ui.doc=false;ui.mid=null}ui.tab=t;ui.sel=null;editor.hidden=true;render();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
-  if(ui.tab==='kotei')renderKotei();else renderSettei();
+  if(ui.doc&&!S.projects.some(p=>p.id===ui.pid))ui.doc=false;
+  if(ui.mid&&ui.mid!==NONE&&!propByKey(ui.mid))ui.mid=null;
+  saveNav();
+  if(ui.tab!=='bukken')return renderSettei();
+  if(ui.doc)return renderKotei();
+  return ui.mid?renderProp():renderPropList();
 }
+function openProject(id){ui.pid=id;ui.doc=true;ui.sel=null;editor.hidden=true;ui.scrolled='';ui.hist=null;render();window.scrollTo(0,0)}
+function goProp(k,psub){ui.tab='bukken';ui.doc=false;ui.mid=k;if(psub)ui.psub=psub;ui.sel=null;editor.hidden=true;render();window.scrollTo(0,0)}
+
+/* ---------- 物件一覧 ---------- */
+const lastOf=ps=>ps.reduce((a,p)=>Math.max(a,p.updatedAt||0),0);
+function propBadges(ps){
+  const kari=ps.filter(anyKari).length,un=ps.filter(p=>keepState(p)!=='saved').length,last=lastOf(ps);
+  return `<span class="badges"><span class="status">工程表 ${ps.length}件</span>${kari?`<span class="status warn">仮あり ${kari}件</span>`:''}${un?`<span class="status warn">未保存・変更あり ${un}件</span>`:''}${last?`<span class="hint">最終更新 ${esc(fmtT(new Date(last).toISOString()))}</span>`:''}</span>`;
+}
+function renderPropList(){
+  const none=projectsOf(NONE).length;
+  view.innerHTML=`<div class="toolbar">
+    <button class="btn primary big" id="p-new">＋ 物件を登録</button>
+    <label class="field" style="flex:1 1 240px"><span>物件をさがす</span><input id="p-q" type="search" value="${esc(ui.pq||'')}" placeholder="物件名・号室・番号・顧客名・住所"></label>
+  </div>
+  <p class="hint" style="margin:0 0 8px">${hachuMasters().length?'発注書アプリで登録した物件も並んでいます（「発注書アプリ」の印）。':'発注書アプリで登録した物件は、同じブラウザで発注書アプリを使っているか、Googleドライブに接続するとここに出ます。'}</p>
+  <div class="plist" id="p-list"></div>
+  ${none?`<div style="margin-top:14px"><button class="pcard nolink" data-pm="${NONE}"><b>物件に入っていない工程表</b><small>${none}件　工程表を開いて物件を選ぶと、その物件に入ります。</small></button></div>`:''}`;
+  const paint=()=>{
+    const q=(ui.pq||'').trim().toLowerCase();
+    const ps=allProps().filter(m=>!q||[m.no,m.bukken,m.room,m.customer,m.address,propLabel(m)].join(' ').toLowerCase().includes(q))
+      .map(m=>({m,ps:projectsOf(m.key)})).sort((a,b)=>(lastOf(b.ps)-lastOf(a.ps))||(b.ps.length-a.ps.length));
+    document.getElementById('p-list').innerHTML=ps.map(({m,ps})=>`<button class="pcard" data-pm="${esc(m.key)}"><b>📁 ${esc(propLabel(m))}</b>
+        <small>${m.src==='h'?'<span class="tag">発注書アプリ</span> ':''}${esc([m.no,m.customer].filter(Boolean).join('・'))}</small>
+        ${m.address?`<small>${esc(m.address)}</small>`:''}
+        ${ps.length?propBadges(ps):'<span class="badges"><span class="hint">工程表はまだありません</span></span>'}</button>`).join('')||`<p class="hint">${q?'見つかりませんでした。':'まだ物件がありません。「＋ 物件を登録」から始めてください。'}</p>`;
+    view.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>goProp(b.dataset.pm,'kotei'));
+  };
+  paint();
+  document.getElementById('p-q').oninput=e=>{ui.pq=e.target.value;paint()};
+  document.getElementById('p-new').onclick=()=>{const nm={id:uid(),no:'',customer:'',bukken:'',room:'',address:'',mapPos:'',memo:''};S.props.unshift(nm);save();goProp('k:'+nm.id,'info')};
+}
+
+/* ---------- 物件（工程表の一覧＋新規／物件情報） ---------- */
+function rangeText(p){const e=fromDay(toDay(p.start)+p.weeks*7-1);return mdShort(p.start)+'〜'+mdShort(e)}
+function kRow(p){
+  const st=keepState(p);const n=p.rooms.reduce((a,r)=>a+r.rows.reduce((b,w)=>b+w.tasks.length,0),0);const k=p.rooms.reduce((a,r)=>a+r.rows.reduce((b,w)=>b+w.tasks.filter(t=>t.status==='仮').length,0),0);
+  return `<button class="drow" data-open="${esc(p.id)}"><b class="dr-h">${esc(docTitle(p))}　${esc(rangeText(p))}（${p.weeks}週間）</b><span class="status ${st==='saved'?'done':'warn'}">${st==='saved'?'保存済み '+esc(stShort(p.savedAt)):st==='changed'?'保存後に変更あり':'未保存'}</span>
+    <span class="dr-s">${esc(p.name||'（物件名未入力）')}${p.rooms.length?'・'+esc(p.rooms.map(r=>r.name).filter(Boolean).join('・')):''}</span><span class="dr-c">作業 ${n}件${k?'（仮 '+k+'件）':''}${p.updatedAt?'・最終更新 '+esc(fmtT(new Date(p.updatedAt).toISOString())):''}</span></button>`;
+}
+function renderProp(){
+  const none=ui.mid===NONE;const m=none?null:propByKey(ui.mid);
+  if(!none&&!m){ui.mid=null;return render()}
+  const ps=projectsOf(ui.mid).slice().sort((a,b)=>(b.start||'').localeCompare(a.start||'')||((b.updatedAt||0)-(a.updatedAt||0)));
+  let sub=ui.psub||'kotei';if(none)sub='kotei';
+  const tabs=[['kotei','工程表（'+ps.length+'）']];if(m)tabs.push(['info','物件情報']);
+  view.innerHTML=`<div class="backbar"><button class="btn" id="p-back">← 物件一覧</button>
+    <div class="bb-t"><b class="bb-big">${none?'物件に入っていない工程表':'📁 '+esc(propLabel(m))}</b><small>${m?(m.src==='h'?'発注書アプリの物件・':'')+esc([m.no,m.customer,m.address].filter(Boolean).join('・')||'物件情報を入力してください'):'工程表を開いて「この工程表の物件を選ぶ」で物件に入れられます。'}</small></div></div>
+  <nav class="tabs sub" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-psub="${k}" aria-selected="${k===sub}">${l}</button>`).join('')}</nav>
+  <div id="p-body"></div>`;
+  document.getElementById('p-back').onclick=()=>{ui.mid=null;render();window.scrollTo(0,0)};
+  view.querySelectorAll('[data-psub]').forEach(b=>b.onclick=()=>{ui.psub=b.dataset.psub;render()});
+  const body=document.getElementById('p-body');
+  if(sub==='info')return renderPropInfo(m,body);
+  body.innerHTML=(m?`<div class="panel newbox"><span class="nb-t">新しい工程表を作る<small class="hint">　物件名・住所${m.src==='h'?'と、発注書アプリに登録した工事（業者）':''}が入ります</small></span>
+      <button class="btn w" id="p-newk">＋ 新しい工程表</button>${ps.length?'<button class="btn" id="p-dupk">＋ いちばん新しい工程表をコピーして作る</button>':''}</div>`:'')+`
+    <div class="listhead"><h3>${none?'工程表':'この物件の工程表'}</h3></div>
+    <div class="dlist">${ps.map(kRow).join('')||'<p class="hint">まだ工程表はありません。上のボタンから作れます。</p>'}</div>`;
+  body.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProject(b.dataset.open));
+  const g=id=>document.getElementById(id);
+  if(g('p-newk'))g('p-newk').onclick=()=>{newProject(m);openProject(ui.pid)};
+  if(g('p-dupk'))g('p-dupk').onclick=()=>{openProject(dupProject(ps[0]).id)};
+}
+function renderPropInfo(m,body){
+  const ps=projectsOf(m.key);
+  const mapPart=`<div class="mapbox"><div class="mapframe" id="m-mapframe"></div><div class="actions"><a class="btn" id="m-maplink" target="_blank" rel="noopener">Googleマップで開く</a>${m.src==='k'?'<button class="btn" id="m-here">今いる場所をピンにする</button><button class="btn" id="m-reset">住所の位置に戻す</button>':''}</div>
+    ${m.src==='k'?`<label class="field"><span>ピンの位置を直す（ずれているときだけ）：緯度,経度 または Googleマップのリンク</span><input data-m="mapPos" value="${esc(m.mapPos||'')}" placeholder="空欄なら住所の位置を使います"></label><p class="hint" style="margin:0">Googleマップで正しい場所を長押し（パソコンは右クリック）すると「35.17, 136.88」のような数字が出ます。それをコピーして上に貼り付けてください。</p>`:''}<p class="hint" style="margin:0" id="m-mapmsg"></p></div>`;
+  if(m.src==='h'){
+    const row=(l,v)=>v?`<tr><th>${l}</th><td>${esc(v)}</td></tr>`:'';
+    body.innerHTML=`<div class="panel form"><h3 style="margin:0;font-size:15px">物件情報（発注書アプリの物件）</h3>
+      <table class="infotbl">${row('物件名',m.bukken)}${row('号室',m.room)}${row('住所',m.address)}${row('鍵保管場所',[m.keyType,m.keyNo].filter(Boolean).join(' '))}${row('指定パーキング',m.parking)}${row('顧客名',m.customer)}${row('管理番号',m.no)}</table>
+      ${mapPart}
+      <p class="note" style="margin:0">この物件は発注書アプリで登録したものです。物件情報を直すときは発注書アプリで直してください。ドライブに接続していると、ここにも反映されます。</p>
+      <div class="actions"><a class="btn" href="${HACHU_URL}" target="_blank" rel="noopener">発注書アプリを開く</a></div></div>`;
+  }else{
+    const raw=S.props.find(x=>x.id===m.key.slice(2));
+    const f=(k,l,ph)=>`<label class="field"><span>${l}</span><input data-m="${k}" value="${esc(raw[k]||'')}" placeholder="${ph||''}"></label>`;
+    body.innerHTML=`<div class="panel form" id="m-form"><h3 style="margin:0;font-size:15px">物件情報</h3>
+      <div class="g3">${f('bukken','物件名','例：サンプル荘')}${f('room','号室','例：101')}<span></span></div>
+      ${f('address','住所','例：名古屋市〇〇区〇〇町1丁目2-3')}
+      ${mapPart}
+      <div class="g2">${f('customer','顧客名（元請・オーナー）')}${f('no','管理番号','例：2026-001')}</div>
+      <label class="field"><span>メモ</span><textarea data-m="memo" rows="2">${esc(raw.memo||'')}</textarea></label>
+      <p class="hint" style="margin:0">この物件は工程表アプリだけに登録されています。発注書アプリでも使う物件は、発注書アプリで登録すると両方のアプリに出ます。ここを書き換えても、作成済みの工程表の物件名・住所は変わりません。</p>
+      <div class="actions" id="m-delbox"><button class="btn danger" id="m-del">この物件を削除</button></div></div>`;
+    const g=id=>document.getElementById(id);
+    let mapT=null;
+    const upd=e=>{const el=e.target;if(!el.dataset.m)return;raw[el.dataset.m]=el.value;m[el.dataset.m]=el.value;save();if(el.dataset.m==='address'||el.dataset.m==='mapPos'){clearTimeout(mapT);mapT=setTimeout(paintMap,700)}};
+    g('m-form').addEventListener('input',upd);
+    const setPos=v=>{raw.mapPos=v;m.mapPos=v;const i=view.querySelector('[data-m="mapPos"]');if(i)i.value=v;save();paintMap()};
+    g('m-reset').onclick=()=>setPos('');
+    g('m-here').onclick=()=>{const pm=g('m-mapmsg');if(!navigator.geolocation){pm.textContent='この端末では現在地を使えません。';return}pm.textContent='現在地を調べています…';
+      navigator.geolocation.getCurrentPosition(p=>{setPos(p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6));const x=g('m-mapmsg');if(x)x.textContent='今いる場所をピンにしました（誤差 約'+Math.round(p.coords.accuracy)+'m）。'},
+        er=>{const x=g('m-mapmsg');if(x)x.textContent='現在地を取れませんでした'+(er&&er.code===1?'（位置情報の利用を許可してください）':'')+'。'},{enableHighAccuracy:true,timeout:15000})};
+    g('m-del').onclick=()=>{
+      if(ps.length){g('m-delbox').innerHTML=`<span class="hint">この物件には工程表が${ps.length}件あるため削除できません。先に工程表を削除してください。</span>`;return}
+      g('m-delbox').innerHTML='<span>この物件を削除しますか？</span><button class="btn danger" id="m-yes">削除する</button><button class="btn" id="m-no">やめる</button>';
+      g('m-no').onclick=render;g('m-yes').onclick=()=>{S.props=S.props.filter(x=>x!==raw);ui.mid=null;save();render()};
+    };
+  }
+  let lastEmb='';
+  function paintMap(){const u=mapUrlOf(m),em=mapEmbedOf(m);const a=document.getElementById('m-maplink');if(a){if(u){a.href=u;a.style.pointerEvents=''}else{a.removeAttribute('href');a.style.pointerEvents='none'}}
+    const fr=document.getElementById('m-mapframe');if(!fr||em===lastEmb)return;lastEmb=em;
+    fr.innerHTML=em?`<iframe src="${esc(em)}" title="地図" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`:'<p class="hint" style="margin:0;padding:24px;text-align:center">住所を入れると地図が出ます。</p>'}
+  paintMap();
+}
+function dupProject(p){const np=JSON.parse(JSON.stringify(p,(k,v)=>SKIP.includes(k)?undefined:v));np.id=uid();delete np.sample;np.rooms.forEach(r=>{r.id=uid();r.rows.forEach(w=>{w.id=uid();w.tasks.forEach(t=>{t.id=uid();delete t.handed})})});S.projects.push(np);save();return np}
 
 /* ---------- 共通 ---------- */
 const anyKari=p=>p.rooms.some(r=>r.rows.some(w=>w.tasks.some(t=>t.status==='仮')));
@@ -408,23 +598,17 @@ function copyText(txt,box,label){
 /* ---------- 工程表 ---------- */
 function renderKotei(){
   const p=proj();
-  const opts=S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name||'（物件名未入力）')}${anyKari(x)?'（仮）':''}</option>`).join('');
-  const ms=hachuMasters();
-  const ankens=[...new Set([...ms.map(masterFolder),...S.projects.map(x=>x.anken)].filter(Boolean))];
-  view.innerHTML=`
+  const k=keyOf(p);const m=propByKey(k);
+  const ankens=[...new Set([...allProps().map(masterFolder),...S.projects.map(x=>x.anken)].filter(Boolean))];
+  const st=keepState(p);
+  view.innerHTML=`<div class="backbar"><button class="btn" id="k-back">← ${esc(m?propLabel(m):'物件')} の工程表一覧</button>
+    <div class="bb-t"><b>${esc(docTitle(p))}　${esc(rangeText(p))}</b><small>${m?'📁 '+esc(propLabel(m))+(m.src==='h'?'（発注書アプリの物件）':''):'物件未設定'}</small></div>
+    <span class="status ${st==='saved'?'done':'warn'}">${st==='saved'?'保存済み':st==='changed'?'保存後に変更あり':'未保存'}</span></div>
+  ${m?'':`<div class="panel form" style="margin-bottom:12px"><label class="field"><span>この工程表の物件を選ぶ</span><select id="k-prop"><option value="">（選んでください）</option>${allProps().map(x=>`<option value="${esc(x.key)}">${esc((x.no?x.no+'　':'')+propLabel(x))}${x.src==='h'?'（発注書アプリ）':''}</option>`).join('')}</select></label></div>`}
   <div class="toolbar">
-    <label class="field" style="flex:1 1 240px"><span>工程表を選ぶ</span><select id="k-pick">${opts}</select></label>
-    <button class="btn" data-act="newopen">＋ 新しい工程表</button>
-  </div>
-  <div class="panel form newbox" id="k-newbox" hidden>
-    <label class="field"><span>発注書アプリの案件から作る</span><select id="k-nm"><option value="">（案件を選ばず白紙で作る）</option>${ms.map(m=>`<option value="${esc(m.id)}">${esc(masterFolder(m)||'（未入力の案件）')}</option>`).join('')}</select></label>
-    <span class="hint">${ms.length?'案件を選ぶと、物件名・住所・号室と、案件に登録した工事（業者）が行として入ります。':'このブラウザに発注書アプリの案件がまだありません。白紙で作って、物件名などを入力してください。'}</span>
-    <div class="actions"><button class="btn primary" data-act="newgo">作る</button><button class="btn" data-act="newcancel">やめる</button></div>
-  </div>
-  <div class="toolbar">
-    <label class="field" style="flex:1 1 200px"><span>物件名</span><input id="k-name" value="${esc(p.name)}" placeholder="例：サンプル荘（101）"></label>
+    <label class="field" style="flex:1 1 200px"><span>物件名（工程表に載る名前）</span><input id="k-name" value="${esc(p.name)}" placeholder="例：サンプル荘（101）"></label>
     <label class="field" style="flex:1 1 220px"><span>現場住所</span><input id="k-addr" value="${esc(p.address)}"></label>
-    <label class="field" style="flex:1 1 200px"><span>案件（ドライブのフォルダ名）</span><input id="k-anken" list="k-ankens" value="${esc(p.anken)}" placeholder="${esc(safe(p.name)||'例：2026-001_サンプル荘 101号室')}"></label>
+    <label class="field" style="flex:1 1 200px"><span>ドライブのフォルダ名</span><input id="k-anken" list="k-ankens" value="${esc(p.anken)}" placeholder="${esc(safe(p.name)||'例：2026-001_サンプル荘 101号室')}"></label>
     <datalist id="k-ankens">${ankens.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
     <label class="field"><span>開始日（月曜に合わせます）</span><input type="date" id="k-start" value="${p.start}"></label>
     <label class="field"><span>期間</span><select id="k-weeks">${[2,3,4,5,6,7,8].map(w=>`<option value="${w}" ${w==p.weeks?'selected':''}>${w}週間</option>`).join('')}</select></label>
@@ -433,7 +617,7 @@ function renderKotei(){
   <div class="viewbar" id="viewbar"></div>
   <div class="legend"><span><i class="chip kari"></i>仮</span><span><i class="chip kakutei"></i>確定</span><span><i class="chip done"></i>発注書アプリへ渡し済み</span><span style="flex:1"></span><button class="btn small" data-act="allfix">仮をすべて確定にする</button></div>
   <div class="gridbox" id="gridbox"></div>
-  <div class="toolbar" style="margin-top:10px"><button class="btn" data-act="addroom">＋ 部屋（区画）を追加</button><button class="btn" data-act="dup">この工程表をコピーして新しく作る</button><button class="btn danger" data-act="delproj">この工程表を削除</button></div>
+  <div class="toolbar" style="margin-top:10px"><button class="btn" data-act="addroom">＋ 部屋（区画）を追加</button><button class="btn" data-act="dup">この工程表をコピーして新しく作る</button><button class="btn danger" data-act="delproj">この工程表を削除</button>${m?`<button class="btn" data-act="unlink">物件を選び直す</button>`:''}</div>
   <div class="kfoot">
     <label class="field"><span>★注意事項（1行に1つ。PDFに載ります）</span><textarea id="k-caut" rows="3">${esc(p.cautions)}</textarea></label>
     <label class="field"><span>備考（PDFに載ります）</span><textarea id="k-notes" rows="3">${esc(p.notes)}</textarea></label>
@@ -442,7 +626,9 @@ function renderKotei(){
   <div class="mbar" id="mbar"></div>`;
   renderGrid();
   const on=(id,ev,fn)=>document.getElementById(id).addEventListener(ev,fn);
-  on('k-pick','change',e=>{setPid(e.target.value);ui.sel=null;editor.hidden=true;renderKotei()});
+  on('k-back','click',()=>{ui.doc=false;ui.mid=keyOf(p);ui.psub='kotei';ui.sel=null;editor.hidden=true;render();window.scrollTo(0,0)});
+  const kp=document.getElementById('k-prop');
+  if(kp)kp.onchange=e=>{const x=propByKey(e.target.value);if(!x)return;if(x.src==='h'){p.masterId=x.id;p.propId=''}else{p.propId=x.id;p.masterId=''}if(!p.anken)p.anken=masterFolder(x);if(!p.name)p.name=propLabel(x);if(!p.address)p.address=x.address||'';save();render()};
   on('k-name','input',e=>{p.name=e.target.value;changed(false);renderTitle()});
   on('k-addr','input',e=>{p.address=e.target.value;changed(false)});
   on('k-anken','input',e=>{p.anken=e.target.value;changed(false)});
@@ -522,18 +708,18 @@ function renderGrid(){
   if(ui.scrolled!==key){ui.scrolled=key;const th=gb.querySelector('thead th.today');const fix=gb.querySelector('thead th.trade');
     if(th&&fix){const left=fix.offsetLeft+fix.offsetWidth+(nv?0:(gb.querySelector('thead th.vendor')||{offsetWidth:0}).offsetWidth);gb.scrollLeft=Math.max(0,th.offsetLeft-left-(gb.clientWidth-left)*0.15)}}
 }
-if(mqPhone.addEventListener)mqPhone.addEventListener('change',()=>{if(ui.tab==='kotei'){ui.scrolled='';renderGrid()}});
+if(mqPhone.addEventListener)mqPhone.addEventListener('change',()=>{if(inDoc()){ui.scrolled='';renderGrid()}});
 function newProject(m){
-  const base={id:uid(),name:'',address:'',anken:'',masterId:'',start:mondayOf(todayISO()),weeks:4,notes:'※工事は進捗状況により随時変更となります。',cautions:'',rooms:[]};
+  const base={id:uid(),name:'',address:'',anken:'',masterId:'',propId:'',start:mondayOf(todayISO()),weeks:4,notes:'※工事は進捗状況により随時変更となります。',cautions:'',rooms:[]};
   if(m){
-    Object.assign(base,{name:[m.bukken,m.room&&'（'+m.room+'）'].filter(Boolean).join(''),address:m.address||'',anken:masterFolder(m),masterId:m.id});
+    Object.assign(base,{name:[m.bukken,m.room&&'（'+m.room+'）'].filter(Boolean).join(''),address:m.address||'',anken:masterFolder(m)},m.src==='k'?{propId:m.id}:{masterId:m.id});
     const works=(m.works||[]).filter(w=>w.name||w.vendor);
     base.rooms=[{id:uid(),name:m.room?m.room+'号室':'全体',rows:(works.length?works.map(w=>({trade:w.name||'工事',vendor:w.vendor||''})):[{trade:'内装仕上工事',vendor:''},{trade:'設備工事',vendor:''},{trade:'クリーニング',vendor:''}]).map(x=>({id:uid(),trade:x.trade,vendor:x.vendor,tasks:[]}))}];
   }else base.rooms=[{id:uid(),name:'全体',rows:['内装仕上工事','設備工事','クリーニング'].map(t=>({id:uid(),trade:t,vendor:'',tasks:[]}))}];
   S.projects.push(base);setPid(base.id);save();
 }
 view.addEventListener('click',e=>{
-  if(ui.tab!=='kotei')return;
+  if(!inDoc())return;
   const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT')return;
   const p=proj();const a=el.dataset.act;
   if(a==='add'){const row=p.rooms[el.dataset.r].rows[el.dataset.w];const d=fromDay(toDay(p.start)+Number(el.dataset.k));const t={id:uid(),start:d,end:d,label:'',status:'仮'};row.tasks.push(t);ui.sel={r:+el.dataset.r,w:+el.dataset.w,task:t.id};changed();openEditor()}
@@ -545,13 +731,14 @@ view.addEventListener('click',e=>{
   else if(a==='newopen'){document.getElementById('k-newbox').hidden=false}
   else if(a==='newcancel'){document.getElementById('k-newbox').hidden=true}
   else if(a==='newgo'){const id=document.getElementById('k-nm').value;const m=hachuMasters().find(x=>x.id===id)||null;newProject(m);ui.sel=null;editor.hidden=true;renderKotei()}
-  else if(a==='dup'){const np=JSON.parse(JSON.stringify(p,(k,v)=>SKIP.includes(k)?undefined:v));np.id=uid();delete np.sample;np.name=(p.name||'')+'（コピー）';np.rooms.forEach(r=>{r.id=uid();r.rows.forEach(w=>{w.id=uid();w.tasks.forEach(t=>{t.id=uid()})})});S.projects.push(np);setPid(np.id);save();ui.sel=null;editor.hidden=true;renderKotei()}
+  else if(a==='dup'){const np=dupProject(p);openProject(np.id);flashMsg('コピーを作りました。日程を直して保存してください。')}
+  else if(a==='unlink'){p.masterId='';p.propId='';save();render()}
   else if(a==='allfix'){const n=p.rooms.reduce((s,r)=>s+r.rows.reduce((s2,w)=>s2+w.tasks.filter(t=>t.status==='仮').length,0),0);if(!n){flashMsg('仮の作業はありません。');return}
     showConfirm(`仮の作業 ${n}件 をすべて「確定」にしますか？ タイトルの（仮）が外れます。`,()=>{p.rooms.forEach(r=>r.rows.forEach(w=>w.tasks.forEach(t=>{t.status='確定'})));changed()},'確定にする',false)}
-  else if(a==='delproj'){showConfirm('この工程表を削除しますか？ ドライブに接続していると、ほかの端末からも消えます。（保存したPDF・スプレッドシートは消えません。消したいときは先に「保存した履歴」から削除してください）',()=>{S.projects=S.projects.filter(x=>x.id!==p.id);if(!S.projects.length)newProject(null);setPid(S.projects[0].id);save();renderKotei()})}
+  else if(a==='delproj'){showConfirm('この工程表を削除しますか？ ドライブに接続していると、ほかの端末からも消えます。（保存したPDF・スプレッドシートは消えません。消したいときは先に「保存した履歴」から削除してください）',()=>{const k=keyOf(p);S.projects=S.projects.filter(x=>x.id!==p.id);ui.doc=false;ui.mid=k;ui.psub='kotei';save();render();window.scrollTo(0,0)})}
 });
 view.addEventListener('change',e=>{
-  if(ui.tab!=='kotei')return;const el=e.target;
+  if(!inDoc())return;const el=e.target;
   if(el.dataset.act==='addrow'&&el.value){const ri=+el.dataset.r;const room=proj().rooms[ri];
     if(el.value==='__free'){room.rows.push({id:uid(),trade:'',vendor:'',tasks:[]});changed();showRowEditor(ri,room.rows.length-1,true)}
     else{room.rows.push({id:uid(),trade:el.value,vendor:'',tasks:[]});changed();showRowEditor(ri,room.rows.length-1)}}
@@ -743,12 +930,12 @@ function paintLogin(){
   const el=document.getElementById('login');if(!el)return;
   if(!gReady()){el.innerHTML='<div class="card drive"><b>Googleドライブ保存（準備中）</b><p class="hint">設定が終わると、工程表のPDFがGoogleドライブに案件ごとに保存されます。今はこの端末にダウンロードされます。</p></div>';return}
   if(signedIn()){
-    el.innerHTML=`<div class="card drive on"><span class="syncchip">✓ ドライブに接続中</span><span class="hint">${esc(G.email||'Googleアカウント')} のドライブ「${esc(APP_FOLDER)}」フォルダに案件ごとに保存します。</span><span style="flex:1"></span><button class="btn small" id="g-sync-now">今すぐ同期</button>${G.rootUrl?`<a class="btn small" href="${esc(G.rootUrl)}" target="_blank" rel="noopener">ドライブで開く</a>`:''}<button class="btn small" id="g-out">接続を解除</button><span class="syncline" id="g-sync" style="flex-basis:100%"></span></div>`;
+    el.innerHTML=`<div class="card drive on"><span class="syncchip">✓ ドライブに接続中</span><span class="hint">${esc(G.email||'Googleアカウント')} のドライブ「${esc(APP_FOLDER)}」フォルダに物件ごとに保存します。</span><span style="flex:1"></span><button class="btn small" id="g-sync-now">今すぐ同期</button>${G.rootUrl?`<a class="btn small" href="${esc(G.rootUrl)}" target="_blank" rel="noopener">ドライブで開く</a>`:''}<button class="btn small" id="g-out">接続を解除</button><span class="syncline" id="g-sync" style="flex-basis:100%"></span></div>`;
     document.getElementById('g-sync-now').onclick=()=>syncNow(true);paintSync();
     document.getElementById('g-out').onclick=e=>{const b=e.currentTarget;if(b.dataset.armed){signOut()}else{b.dataset.armed='1';b.textContent='もう一度で解除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='接続を解除'}},3000)}};
     return;
   }
-  el.innerHTML=`<div class="card drive"><b>Googleドライブ</b><p class="hint">${wasOn()?`前回は ${esc(G.email||'Googleアカウント')} のドライブに保存していました。開いたとき（と約1時間ごと）に下のボタンで接続してください。接続すると、ほかの端末で作った内容も読み込みます。`:`接続すると、工程表のPDFとスプレッドシートがGoogleドライブの「${esc(APP_FOLDER)}」フォルダに案件ごとに保存されます。作成中の内容も自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。`}</p>${wasOn()&&lsg('dirty')==='1'?'<p class="note warn" style="margin:0">この端末で変えた内容が、まだドライブに送られていません。接続すると送ります。</p>':''}<button class="btn primary drivebtn" id="g-in">${wasOn()?'Googleドライブに接続する':'Googleでログインして接続'}</button><p class="hint" id="g-err" style="color:var(--danger);margin:0"></p></div>`;
+  el.innerHTML=`<div class="card drive"><b>Googleドライブ</b><p class="hint">${wasOn()?`前回は ${esc(G.email||'Googleアカウント')} のドライブに保存していました。開いたとき（と約1時間ごと）に下のボタンで接続してください。接続すると、ほかの端末で作った内容も読み込みます。`:`接続すると、工程表のPDFとスプレッドシートがGoogleドライブの「${esc(APP_FOLDER)}」フォルダに物件ごとに保存されます。作成中の内容も自動でバックアップされ、同じアカウントならパソコンとスマホで同じ内容を使えます。`}</p>${wasOn()&&lsg('dirty')==='1'?'<p class="note warn" style="margin:0">この端末で変えた内容が、まだドライブに送られていません。接続すると送ります。</p>':''}<button class="btn primary drivebtn" id="g-in">${wasOn()?'Googleドライブに接続する':'Googleでログインして接続'}</button><p class="hint" id="g-err" style="color:var(--danger);margin:0"></p></div>`;
   document.getElementById('g-in').onclick=connect;
 }
 async function gapi(path,opt){
@@ -809,8 +996,8 @@ const LIVE_NAME='工程表データ（最新）.json';
 const SYNC={busy:false,again:false,t:null,gen:0,lastPull:0,err:'',msg:''};
 function markDirty(){SYNC.gen++;lsg('dirty','1');scheduleSync(2500);paintSync()}
 function scheduleSync(ms){clearTimeout(SYNC.t);if(!signedIn())return;SYNC.t=setTimeout(()=>syncNow(false),ms||2500)}
-const dataKey=o=>JSON.stringify([o.company,o.lists,o.metaAt||0,o.projects,o.deleted||{}]);
-function payload(){return{app:'kotei',v:1,savedAt:new Date().toISOString(),by:G.email||'',company:S.company,lists:S.lists,metaAt:S.metaAt||0,projects:S.projects,deleted:S.deleted||{}}}
+const dataKey=o=>JSON.stringify([o.company,o.lists,o.metaAt||0,o.projects,o.props||[],o.deleted||{}]);
+function payload(){return{app:'kotei',v:2,savedAt:new Date().toISOString(),by:G.email||'',company:S.company,lists:S.lists,metaAt:S.metaAt||0,props:S.props,projects:S.projects,deleted:S.deleted||{}}}
 async function dataFolder(){const root=await findOrMakeFolder(APP_FOLDER,'root');return findOrMakeFolder(DATA_FOLDER,root.id)}
 async function findLive(){
   const fs=await listFiles("appProperties has { key='kind' and value='kotei-live' } and trashed=false",'id,modifiedTime','modifiedTime desc');
@@ -820,20 +1007,24 @@ function mergeIn(R){
   if(!R||!Array.isArray(R.projects))return false;
   const before=dataKey(S);const cur=proj();
   const del=Object.assign({},R.deleted||{});Object.entries(S.deleted||{}).forEach(([k,v])=>{del[k]=Math.max(del[k]||0,v)});
-  const gone=p=>del[p.id]&&del[p.id]>=(p.updatedAt||0);
-  const rmap=new Map(R.projects.map(p=>[p.id,p]));const seen=new Set();const out=[];
-  S.projects.forEach(lp=>{
-    seen.add(lp.id);const rp=rmap.get(lp.id);
-    if(!rp&&lp.sample&&!lp.updatedAt&&R.projects.length)return; // 触っていないサンプルは持ち込まない
-    const w=rp&&(rp.updatedAt||0)>(lp.updatedAt||0)?rp:lp;
-    if(!gone(w))out.push(w);
+  const remoteHas=R.projects.length>0||(R.props||[]).some(x=>!x.sample);
+  COLS.forEach(([c,b,dk])=>{
+    const gone=o=>del[dk+o.id]&&del[dk+o.id]>=(o.updatedAt||0);
+    const rs=Array.isArray(R[c])?R[c]:[];
+    const rmap=new Map(rs.map(o=>[o.id,o]));const seen=new Set();const out=[];
+    S[c].forEach(lo=>{
+      seen.add(lo.id);const ro=rmap.get(lo.id);
+      if(!ro&&lo.sample&&!lo.updatedAt&&remoteHas)return; // 触っていないサンプルは持ち込まない
+      const w=ro&&(ro.updatedAt||0)>(lo.updatedAt||0)?ro:lo;
+      if(!gone(w))out.push(w);
+    });
+    rs.forEach(ro=>{if(!seen.has(ro.id)&&!gone(ro))out.push(ro)});
+    S[c]=out;
   });
-  R.projects.forEach(rp=>{if(!seen.has(rp.id)&&!gone(rp))out.push(rp)});
-  S.projects=out;S.deleted=del;
-  if((R.metaAt||0)>(S.metaAt||0)){S.company=R.company||S.company;S.lists=R.lists||S.lists;S.metaAt=R.metaAt}
+  S.deleted=del;
+  // 自社情報・一覧は新しい方。この端末でまだ触っていなければドライブの方を使う
+  if((R.metaAt||0)>(S.metaAt||0)||(!S.metaAt&&remoteHas)){S.company=R.company||S.company;S.lists=R.lists||S.lists;S.metaAt=R.metaAt||0}
   normalize();
-  if(!S.projects.length)S.projects.push({id:uid(),name:'',address:'',anken:'',masterId:'',start:mondayOf(todayISO()),weeks:4,notes:'※工事は進捗状況により随時変更となります。',cautions:'',rooms:[{id:uid(),name:'全体',rows:[]}],updatedAt:Date.now()});
-  if(!S.projects.some(p=>p.id===ui.pid))setPid(S.projects[0].id);
   rebaseline();persist();
   const changedNow=before!==dataKey(S);
   if(changedNow){
@@ -854,7 +1045,8 @@ async function syncNow(manual){
     const id=await findLive();
     let R=null;if(id){try{R=await gapi('files/'+id+'?alt=media')}catch(e){R=null}}
     SYNC.lastPull=Date.now();
-    const got=R?mergeIn(R):false;
+    let got=R?mergeIn(R):false;
+    if(manual||Date.now()-(SYNC.hLast||0)>60000){SYNC.hLast=Date.now();try{if(await fetchHachu()){got=true;const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}}catch(e){}}
     const gen=SYNC.gen;
     if(!R||dataKey(R)!==dataKey(S)){
       const blob=new Blob([JSON.stringify(payload())],{type:'application/json'});
@@ -867,6 +1059,18 @@ async function syncNow(manual){
   }catch(e){SYNC.err=(e&&e.message)||'同期できませんでした'}
   finally{SYNC.busy=false;paintSync();if(SYNC.again){SYNC.again=false;scheduleSync(1500)}}
   return ok;
+}
+// 発注書アプリが同じアカウントのドライブに置いた「発注書データ（最新）.json」から物件を読む（同じGoogleのアプリ設定なので読めます）
+async function fetchHachu(){
+  const fs=await listFiles("appProperties has { key='kind' and value='hachu-live' } and trashed=false",'id,modifiedTime','modifiedTime desc');
+  if(!fs[0])return false;
+  if(HP.at===fs[0].modifiedTime&&HP.master.length)return false;
+  const R=await gapi('files/'+fs[0].id+'?alt=media');
+  if(!R||!Array.isArray(R.master))return false;
+  const before=JSON.stringify(hachuMasters());
+  HP={master:R.master,deleted:R.deleted||{},at:fs[0].modifiedTime};
+  try{localStorage.setItem('genba-kotei-v1:hachu',JSON.stringify(HP))}catch(e){}
+  return before!==JSON.stringify(hachuMasters());
 }
 // 日ごとのバックアップ。同じ日は1つのファイルを更新し、30分に1回まで
 async function dailySnap(folder,blob,force){
@@ -1163,12 +1367,12 @@ async function restoreBk(f,msg){
     if(!R||!Array.isArray(R.projects))throw{message:'バックアップの中身を読めませんでした'};
     const folder=await dataFolder();const d=new Date();
     await driveUpload({name:'工程表データ_'+todayISO()+'_'+pad(d.getHours())+pad(d.getMinutes())+'_戻す前.json',parents:[folder.id],mimeType:'application/json',appProperties:{app:'kotei',kind:'kotei-snap'},blob:new Blob([JSON.stringify(payload())],{type:'application/json'})});
-    const now=Date.now();const keep=new Set(R.projects.map(p=>p.id));
-    S.projects.forEach(p=>{if(!keep.has(p.id))S.deleted[p.id]=now});
-    R.projects.forEach(p=>{p.updatedAt=now;delete S.deleted[p.id]});
-    S.projects=R.projects;S.company=R.company||S.company;S.lists=R.lists||S.lists;S.metaAt=now;
-    normalize();if(!S.projects.length)newProject(null);
-    if(!S.projects.some(p=>p.id===ui.pid))setPid(S.projects[0].id);
+    const now=Date.now();
+    COLS.forEach(([c,b,dk])=>{const rs=Array.isArray(R[c])?R[c]:[];const keep=new Set(rs.map(o=>o.id));
+      S[c].forEach(o=>{if(!keep.has(o.id))S.deleted[dk+o.id]=now});
+      rs.forEach(o=>{o.updatedAt=now;delete S.deleted[dk+o.id]});S[c]=rs});
+    S.company=R.company||S.company;S.lists=R.lists||S.lists;S.metaAt=now;
+    normalize();ui.doc=false;ui.mid=null;
     rebaseline();persist();SYNC.gen++;lsg('dirty','1');ui.hist=null;
     await syncNow(false);await loadBk();
     const m=document.getElementById('bk-msg');if(m)m.textContent='戻しました。工程表タブで確認してください。';
@@ -1183,9 +1387,9 @@ function renderSettei(){
       ${h?'<div class="actions" id="imp-box"><button class="btn" id="imp-h">発注書アプリから自社情報と業者を読み込む</button></div>':''}</div>
     ${ta('vendors','施工業者','1行に1社。工程表の施工業者の候補になります。')}
     ${ta('trades','工事内容','1行に1つ。工程表の行の候補です。')}
-    <div class="panel"><h3>Googleドライブ保存</h3><p class="hint" style="margin:0">接続・解除は画面上部の「Googleドライブ」の枠から行います。保存先はログインしたアカウントのマイドライブ「${APP_FOLDER}」フォルダの中の、案件ごとのフォルダです。保存するたびに「日時_工程表_物件名」のPDFとスプレッドシートが残ります。</p></div>
+    <div class="panel"><h3>Googleドライブ保存</h3><p class="hint" style="margin:0">接続・解除は画面上部の「Googleドライブ」の枠から行います。保存先はログインしたアカウントのマイドライブ「${APP_FOLDER}」フォルダの中の、物件ごとのフォルダです。保存するたびに「日時_工程表_物件名」のPDFとスプレッドシートが残ります。</p></div>
     <div class="panel" style="grid-column:1/-1"><h3>作成中データのバックアップ（日ごと）</h3><p class="hint" style="margin:0 0 6px">接続中は、入力した内容が自動でドライブの「${APP_FOLDER} ／ ${DATA_FOLDER}」に送られ、同じアカウントのパソコン・スマホで共有されます。あわせて1日ごとにバックアップを残します。前の日の状態に戻したり、古いバックアップを削除したりできます。</p><div id="bk-body">${bkBody()}</div></div>
-    <div class="panel"><h3>発注書アプリとのつながり</h3><p class="hint" style="margin:0 0 8px">同じブラウザで発注書アプリを使っていると、その「案件マスタ」から工程表を作れます（発注書アプリのデータは読むだけで、書き換えません）。確定した作業は「発注書アプリへ渡す」でコピーし、発注書アプリの「工程表から取り込む」に貼り付けます。</p><a class="btn" href="${HACHU_URL}" target="_blank" rel="noopener">発注書アプリを開く</a></div>
+    <div class="panel"><h3>発注書アプリとのつながり</h3><p class="hint" style="margin:0 0 8px">発注書アプリで登録した物件は、物件一覧にそのまま出ます（同じブラウザで発注書アプリを使っているとき、またはGoogleドライブに接続しているとき）。発注書アプリのデータは読むだけで、書き換えません。確定した作業は「発注書アプリへ渡す」でコピーし、発注書アプリの「工程表から取り込む」に貼り付けます。</p><a class="btn" href="${HACHU_URL}" target="_blank" rel="noopener">発注書アプリを開く</a></div>
     <div class="panel"><h3>データ</h3><p class="hint" style="margin:0 0 8px">サンプルに戻すと、工程表はすべて消えます。ドライブに接続していると、ほかの端末からも消えます（保存したPDF・スプレッドシートと日ごとのバックアップは残ります）。</p><div class="actions" id="reset-box"><button class="btn danger" id="reset">サンプルに戻す</button></div></div>
   </div>`;
   bindBk();if(signedIn()&&!(ui.bk&&!ui.bk.err))loadBk();
@@ -1195,7 +1399,7 @@ function renderSettei(){
   if(ih)ih.onclick=()=>{const hd=hachu();if(!hd)return;if(hd.company)Object.keys(c).forEach(k=>{if(hd.company[k])c[k]=hd.company[k]});const hv=(hd.lists&&hd.lists.vendors)||[];L.vendors=[...new Set([...L.vendors,...hv])];save();renderSettei();const b=document.getElementById('imp-box');if(b)b.insertAdjacentHTML('beforeend','<span class="hint">読み込みました。</span>')};
   document.getElementById('reset').onclick=()=>{const b=document.getElementById('reset-box');b.innerHTML='<span>本当に戻しますか？</span><button class="btn danger" id="r-yes">戻す</button><button class="btn" id="r-no">やめる</button>';
     document.getElementById('r-no').onclick=()=>renderSettei();
-    document.getElementById('r-yes').onclick=()=>{S=seed();setPid(S.projects[0].id);save();setTab('kotei')}};
+    document.getElementById('r-yes').onclick=()=>{S=seed();normalize();ui.doc=false;ui.mid=null;save();setTab('bukken')}};
 }
 
 render();paintLogin();
